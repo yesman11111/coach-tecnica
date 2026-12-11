@@ -3,13 +3,17 @@
 App web (si apre da Safari su iPhone) che guarda la fotocamera, riconosce la posizione del corpo con
 MediaPipe Pose e, mentre ti alleni, conta le ripetizioni e ti avvisa a voce degli errori principali.
 
-## Esercizi (v1)
+## Esercizi
 
-| Esercizio | Inquadratura | Cosa controlla |
-|---|---|---|
-| Leg press | di lato, all'altezza del sedile | profondità (ginocchio ~90°), discesa ≥ 1,2", ginocchia non bloccate |
-| Stacchi gambe tese | di lato, all'altezza dell'anca, 3–4 m | ginocchia quasi tese (≥ 135°), mani sotto il ginocchio, discesa ≥ 1,5" |
-| Trazioni | di fronte o di lato | mento sopra la sbarra, braccia distese in basso, discesa ≥ 1" |
+Tutta la scheda (28 esercizi), divisi per giorno: l'app si apre sul giorno di oggi.
+
+- **Lunedì**: leg press, stacchi gambe tese, affondi, leg extension, leg curl, calf in piedi, calf press, alzate laterali ai cavi, lat presa neutra
+- **Martedì**: curl ai cavi, french press, hammer curl, pushdown corda, reverse pec deck
+- **Mercoledì**: alzate laterali manubri, panca inclinata ai cavi, trazioni, chest press, rematore, croci, crunch
+- **Venerdì**: alzate posteriori, lat presa larga, T-bar, pullover, panca ai cavi, reverse pec deck, curl su panca inclinata, pushdown barra, Pallof press
+
+Per ogni esercizio: ampiezza del movimento, posizione di partenza, compensi (busto che dondola, gomiti che si spostano) e velocità della fase negativa.
+Polpacci, croci, alzate posteriori e crunch usano un conteggio adattivo: l'app impara l'escursione durante la serie.
 
 Oltre alla fotocamera in diretta puoi anche caricare un video già registrato ("Analizza un video").
 A fine serie: riepilogo con errori per ripetizione e "Copia riepilogo" da incollare in chat.
@@ -34,7 +38,7 @@ npm test
 
 - `src/geometry.js`: angoli, lato più visibile, smussatura
 - `src/repEngine.js`: conteggio ripetizioni con isteresi e tempi di discesa/risalita
-- `src/exercises/`: un file per esercizio (misure e regole di valutazione)
+- `src/exercises/`: catalogo per giorno (`index.js`), misure (`measures.js`), controlli riutilizzabili (`checks.js`) ed esercizi per gruppo
 - `src/tracker.js`: collega i landmark di ogni frame all'esercizio
 - `src/setSummary.js`: riepilogo della serie e frase da pronunciare
 - `src/pose.js`, `src/voice.js`, `src/app.js`: MediaPipe, voce, interfaccia

@@ -1,4 +1,4 @@
-import { EXERCISES, getExercise } from './exercises/index.js';
+import { DAYS, EXERCISES, getExercise, defaultDay } from './exercises/index.js';
 import { createTracker } from './tracker.js';
 import { loadPoseLandmarker, SKELETON } from './pose.js';
 import { createVoice } from './voice.js';
@@ -31,9 +31,33 @@ function setStatus(el, text, isError = false) {
 }
 
 // ---------- setup ----------
-function renderExerciseList() {
+function renderDayTabs() {
+  const tabs = $('day-tabs');
+  const today = defaultDay();
+  DAYS.forEach((day) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'day-tab';
+    btn.role = 'tab';
+    btn.dataset.day = day.id;
+    btn.textContent = day.label.slice(0, 3);
+    btn.setAttribute('aria-label', day.label);
+    btn.addEventListener('click', () => selectDay(day.id));
+    tabs.append(btn);
+  });
+  selectDay(today);
+}
+
+function selectDay(dayId) {
+  const day = DAYS.find((d) => d.id === dayId) ?? DAYS[0];
+  for (const btn of $('day-tabs').children) btn.setAttribute('aria-selected', String(btn.dataset.day === day.id));
+  renderExerciseList(day.exercises);
+}
+
+function renderExerciseList(exercises) {
   const list = $('exercise-list');
-  EXERCISES.forEach((ex, i) => {
+  for (const old of list.querySelectorAll('.exercise-option')) old.remove();
+  exercises.forEach((ex, i) => {
     const label = document.createElement('label');
     label.className = 'exercise-option';
     const input = document.createElement('input');
@@ -50,7 +74,7 @@ function renderExerciseList() {
     label.append(input, name, num);
     list.append(label);
   });
-  selectExercise(EXERCISES[0].id);
+  selectExercise(exercises[0].id);
 }
 
 function selectExercise(id) {
@@ -317,6 +341,6 @@ function bindEvents() {
   });
 }
 
-renderExerciseList();
+renderDayTabs();
 bindEvents();
 initModel();

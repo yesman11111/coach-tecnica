@@ -2,8 +2,8 @@
 
 export const LM = Object.freeze({
   NOSE: 0,
-  LEFT: Object.freeze({ EAR: 7, SHOULDER: 11, ELBOW: 13, WRIST: 15, HIP: 23, KNEE: 25, ANKLE: 27 }),
-  RIGHT: Object.freeze({ EAR: 8, SHOULDER: 12, ELBOW: 14, WRIST: 16, HIP: 24, KNEE: 26, ANKLE: 28 }),
+  LEFT: Object.freeze({ EAR: 7, SHOULDER: 11, ELBOW: 13, WRIST: 15, HIP: 23, KNEE: 25, ANKLE: 27, HEEL: 29, FOOT: 31 }),
+  RIGHT: Object.freeze({ EAR: 8, SHOULDER: 12, ELBOW: 14, WRIST: 16, HIP: 24, KNEE: 26, ANKLE: 28, HEEL: 30, FOOT: 32 }),
 });
 
 const RAD_TO_DEG = 180 / Math.PI;

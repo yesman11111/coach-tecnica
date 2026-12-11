@@ -5,6 +5,29 @@ import { createRepEngine } from './repEngine.js';
 
 const SIDE_SWITCH_MARGIN = 1; // il lato cambia solo se l'altro è nettamente più visibile
 
+/**
+ * Profondità normalizzata 0–100 sul range osservato nella serie: serve agli esercizi in cui
+ * l'angolo assoluto dipende dall'inquadratura (polpacci, croci, crunch…). Finché il movimento
+ * osservato è più piccolo di minRange resta a 0, così i piccoli assestamenti non contano.
+ */
+export function createAdaptiveDepth(minRange) {
+  let min = Infinity;
+  let max = -Infinity;
+  return {
+    next(raw) {
+      if (!Number.isFinite(raw)) return NaN;
+      min = Math.min(min, raw);
+      max = Math.max(max, raw);
+      const range = max - min;
+      return range < minRange ? 0 : ((raw - min) / range) * 100;
+    },
+    reset() {
+      min = Infinity;
+      max = -Infinity;
+    },
+  };
+}
+
 function sideScore(landmarks, side) {
   return [side.SHOULDER, side.HIP, side.KNEE, side.ANKLE, side.ELBOW, side.WRIST]
     .map((i) => landmarks[i]?.visibility ?? 0)
@@ -14,6 +37,7 @@ function sideScore(landmarks, side) {
 export function createTracker(exercise) {
   const engine = createRepEngine(exercise.engine);
   const smoothers = new Map();
+  const adaptive = exercise.adaptive ? createAdaptiveDepth(exercise.adaptive.minRange) : null;
   let side = null;
 
   function smoothAll(metrics) {
@@ -40,7 +64,8 @@ export function createTracker(exercise) {
     side = chooseSide(landmarks);
     if (!isVisible(landmarks, exercise.required(side))) return { visible: false };
 
-    const metrics = smoothAll(exercise.measure(landmarks, side));
+    const smoothed = smoothAll(exercise.measure(landmarks, side));
+    const metrics = adaptive ? { ...smoothed, depth: adaptive.next(smoothed.depth) } : smoothed;
     const done = engine.push({ t, ...metrics });
     const rep = done ? { ...done, feedback: exercise.evaluate(done) } : null;
     return { visible: true, metrics, rep };
@@ -51,6 +76,7 @@ export function createTracker(exercise) {
     reset() {
       engine.reset();
       smoothers.clear();
+      adaptive?.reset();
       side = null;
     },
     get count() {
