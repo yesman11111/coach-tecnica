@@ -65,7 +65,7 @@ function lateralRaise(id, name) {
       peakAtLeast('abd', 75, (v) => `Braccio basso (${v}°)`, 'sali fino alle spalle'),
       peakAtMost('abd', 105, (v) => `Troppo in alto (${v}°)`, 'fermati all’altezza delle spalle'),
       rangeAtMost('torso', 12, (v) => `Slancio col busto (${v}°)`, 'senza slancio'),
-      phaseAtLeast('concentricMs', 1500, 'Discesa veloce', 'scendi lento'),
+      phaseAtLeast('concentricMs', 1200, 'Discesa veloce', 'scendi lento'),
     ],
   });
 }
@@ -87,7 +87,7 @@ function rearDelt(id, name) {
     live: (m) => `Apertura ${m.spread?.toFixed(1) ?? '–'}×`,
     checks: [
       peakAtLeast('spread', 2.2, 'Apertura incompleta', 'apri di più le braccia'),
-      phaseAtLeast('concentricMs', 1500, 'Ritorno veloce', 'torna lento'),
+      phaseAtLeast('concentricMs', 1200, 'Ritorno veloce', 'torna lento'),
     ],
   });
 }

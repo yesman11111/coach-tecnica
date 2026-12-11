@@ -6,7 +6,7 @@ export const CALIBRATION_KEY = 'coach-tecnica:calibration:v1';
 const MIN_SAMPLES = 6; // ripetizioni pulite prima che la taratura si attivi
 const MAX_SAMPLES = 40; // si tengono le più recenti: segue i progressi
 const SHORT_ROM_RATIO = 0.8; // sotto l'80% dell'escursione abituale → avviso
-const MIN_ROM = 8; // escursioni minuscole non servono come riferimento
+const MIN_ROM = 8; // in gradi; gli esercizi adattivi passano la loro soglia (es. larghezze di spalle)
 
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -44,9 +44,9 @@ export function createCalibration(storage = globalThis.localStorage) {
 
   return {
     /** Aggiunge le ripetizioni pulite di una serie. reps: [{ clean, range: {rom,low,high} }] */
-    learn(exerciseId, reps, at = new Date().toISOString()) {
+    learn(exerciseId, reps, at = new Date().toISOString(), minRom = MIN_ROM) {
       const fresh = reps
-        .filter((r) => r.clean && r.range && r.range.rom >= MIN_ROM)
+        .filter((r) => r.clean && r.range && r.range.rom >= minRom)
         .map((r) => ({ ...r.range, at }));
       if (!fresh.length) return;
       const data = read();

@@ -3,6 +3,7 @@
 
 const MAX_WIDTH = 540; // basta per rivedere la tecnica e tiene il file leggero
 const FPS = 30;
+const BITRATE = 1_500_000; // ~11 MB al minuto a 540p: basta per rivedere la tecnica
 const MIME_CANDIDATES = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
 
 export function recordingSupported() {
@@ -44,7 +45,7 @@ export function createSetRecorder(video, overlay) {
     start(t0) {
       sizeCanvas();
       const stream = canvas.captureStream(FPS);
-      recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: BITRATE });
       recorder.addEventListener('dataavailable', (e) => {
         if (e.data?.size) chunks.push(e.data);
       });

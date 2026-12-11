@@ -73,11 +73,27 @@ export function createRepEngine({ restMax, activeMin, minRepMs = 600 }) {
   };
 }
 
-/** Dati base di una ripetizione: picco di profondità e tempi di discesa/risalita. */
+const REACH_FRACTION = 0.9; // "arrivato in fondo" = 90% dell'escursione della ripetizione
+
+// Profondità grezza se c'è (conteggio adattivo): durante la prima ripetizione quella normalizzata
+// resta a 100 mentre il range si allarga, e il picco verrebbe preso troppo presto.
+const rawDepth = (s) => (Number.isFinite(s.depthRaw) ? s.depthRaw : s.depth);
+
+/**
+ * Dati base di una ripetizione: picco e tempi.
+ * - eccentricMs / concentricMs: partenza→picco e picco→fine (pause comprese)
+ * - riseMs / fallMs: tempo per arrivare al 90% dell'escursione e per tornare indietro da lì,
+ *   senza la pausa in fondo: è la misura giusta della velocità per la stima della fatica.
+ */
 export function summarize(samples) {
-  const peak = samples.reduce((best, s) => (s.depth > best.depth ? s : best), samples[0]);
+  const peak = samples.reduce((best, s) => (rawDepth(s) > rawDepth(best) ? s : best), samples[0]);
   const start = samples[0];
   const end = samples[samples.length - 1];
+  const base = Math.min(rawDepth(start), rawDepth(end));
+  const reach = base + REACH_FRACTION * (rawDepth(peak) - base);
+  const near = samples.filter((s) => rawDepth(s) >= reach);
+  const firstNear = near[0] ?? peak;
+  const lastNear = near[near.length - 1] ?? peak;
   return {
     samples,
     peak,
@@ -85,5 +101,7 @@ export function summarize(samples) {
     eccentricMs: peak.t - start.t,
     concentricMs: end.t - peak.t,
     durationMs: end.t - start.t,
+    riseMs: firstNear.t - start.t,
+    fallMs: end.t - lastNear.t,
   };
 }

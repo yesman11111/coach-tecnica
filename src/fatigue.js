@@ -17,9 +17,12 @@ const ALERTS = Object.freeze([
   { loss: 25, msg: 'Ultime 1–2 ripetizioni', speech: 'ancora una o due' },
 ]);
 
-/** Durata della fase in cui il muscolo spinge o tira. lift: 'toPeak' | 'fromPeak'. */
+const MIN_LIFT_MS = 250; // sotto è un errore di misura, non una spinta vera
+
+/** Durata della fase in cui il muscolo spinge o tira, senza pause. lift: 'toPeak' | 'fromPeak'. */
 export function liftDuration(rep, lift = 'toPeak') {
-  return lift === 'fromPeak' ? rep.concentricMs : rep.eccentricMs;
+  const pick = lift === 'fromPeak' ? rep.fallMs ?? rep.concentricMs : rep.riseMs ?? rep.eccentricMs;
+  return pick >= MIN_LIFT_MS ? pick : NaN;
 }
 
 /** Stima del RIR da un rallentamento percentuale. */

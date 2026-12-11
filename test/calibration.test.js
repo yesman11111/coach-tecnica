@@ -125,3 +125,44 @@ test('history export groups sets by local day', () => {
   assert.equal(lines[7], 'PULL-UP s1: corpo libero × 10 (10 pulite)');
   assert.equal(localDay(new Date(2026, 0, 5, 0, 30)), '2026-01-05');
 });
+
+// ---------- correzioni dalla prima serie reale (alzate posteriori, 11/12) ----------
+import { summarize } from '../src/repEngine.js';
+import { liftDuration } from '../src/fatigue.js';
+import { phaseAtLeast } from '../src/exercises/checks.js';
+
+test('rise and fall times leave out the pause at the top', () => {
+  const s = (t, d) => ({ t, depth: d });
+  const rep = summarize([s(0, 0), s(500, 50), s(1000, 95), s(2000, 100), s(3000, 96), s(3500, 50), s(4000, 10)]);
+  assert.equal(rep.riseMs, 1000);
+  assert.equal(rep.fallMs, 1000);
+  assert.equal(rep.eccentricMs, 2000);
+});
+
+test('adaptive first rep: the peak follows the raw depth, not the normalized 100s', () => {
+  const s = (t, raw) => ({ t, depth: 100, depthRaw: raw });
+  const rep = summarize([{ t: 0, depth: 0, depthRaw: 1.4 }, s(100, 1.9), s(500, 3.0), s(900, 3.5), { t: 2000, depth: 10, depthRaw: 1.5 }]);
+  assert.equal(rep.peak.t, 900);
+  assert.equal(rep.riseMs, 900);
+});
+
+test('lift duration prefers movement time and drops impossible values', () => {
+  assert.equal(liftDuration({ riseMs: 900, eccentricMs: 2500 }, 'toPeak'), 900);
+  assert.equal(liftDuration({ fallMs: 1100, concentricMs: 3000 }, 'fromPeak'), 1100);
+  assert.ok(Number.isNaN(liftDuration({ riseMs: 16 }, 'toPeak')));
+});
+
+test('phase checks use movement time with a scaled limit', () => {
+  const check = phaseAtLeast('concentricMs', 1200, 'Ritorno veloce');
+  assert.equal(check({ concentricMs: 2500, fallMs: 1000 }), null); // 1000 ≥ 900
+  assert.ok(check({ concentricMs: 2500, fallMs: 800 }));
+  assert.ok(check({ concentricMs: 1000 })); // senza tempi di movimento: soglia piena
+});
+
+test('calibration accepts a smaller minimum for ratio-based exercises', () => {
+  const cal = createCalibration(memoryStorage());
+  cal.learn('rear-delt-cable', [clean(1.8), clean(1.9)], 'x');
+  assert.equal(cal.profile('rear-delt-cable').count, 0);
+  cal.learn('rear-delt-cable', [clean(1.8), clean(1.9)], 'x', 0.5);
+  assert.equal(cal.profile('rear-delt-cable').count, 2);
+});

@@ -337,7 +337,12 @@ async function finishSet() {
   const counts = state.source === 'camera' && result.reps.length > 0;
   state.frames = frameLog.frames;
   if (counts) {
-    calibration.learn(state.exercise.id, result.reps.map((r) => ({ clean: r.feedback.every((f) => f.level !== 'warn'), range: r.range })));
+    calibration.learn(
+      state.exercise.id,
+      result.reps.map((r) => ({ clean: r.feedback.every((f) => f.level !== 'warn'), range: r.range })),
+      new Date().toISOString(),
+      state.exercise.adaptive?.minRange,
+    );
     result.saved = history.add(historyEntry(result));
     state.setNumber += 1;
   }

@@ -60,11 +60,20 @@ export function rangeAtLeast(key, limit, msg, speech) {
   };
 }
 
+// Per andata e ritorno si misura il movimento vero, senza la pausa in fondo (riseMs / fallMs).
+// Quel tratto copre circa il 60–75% dell'escursione, quindi le soglie (pensate per la fase intera)
+// si riducono in proporzione. Verificato su una serie reale di alzate posteriori (11/12).
+const MOVEMENT_PHASE = Object.freeze({ eccentricMs: 'riseMs', concentricMs: 'fallMs' });
+const MOVEMENT_SCALE = 0.75;
+
 /** Durata minima di una fase: 'eccentricMs' (partenza→picco), 'concentricMs' (picco→fine), 'durationMs'. */
 export function phaseAtLeast(phase, ms, msg, speech) {
   return (rep) => {
-    if (rep[phase] >= ms) return null;
-    const label = typeof msg === 'function' ? msg(rep[phase]) : `${msg} (${(rep[phase] / 1000).toFixed(1)}")`;
+    const movement = rep[MOVEMENT_PHASE[phase]];
+    const value = movement ?? rep[phase];
+    const limit = movement == null ? ms : ms * MOVEMENT_SCALE;
+    if (value >= limit) return null;
+    const label = typeof msg === 'function' ? msg(value) : `${msg} (${(value / 1000).toFixed(1)}")`;
     return { level: 'warn', msg: label, speech };
   };
 }
