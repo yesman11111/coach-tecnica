@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0b0c">
+  <title>Coach tecnica</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <!-- 1. Scelta esercizio -->
+    <section id="screen-setup" class="screen is-active" aria-labelledby="setup-title">
+      <header class="setup-head">
+        <p class="eyebrow">Coach tecnica</p>
+        <h1 id="setup-title">Che cosa<br>alleni?</h1>
+      </header>
+
+      <fieldset class="exercise-list" id="exercise-list">
+        <legend class="sr-only">Esercizio</legend>
+      </fieldset>
+
+      <p class="hint" id="camera-hint" aria-live="polite"></p>
+
+      <div class="options">
+        <label class="toggle"><input type="checkbox" id="opt-voice" checked> Voce</label>
+        <label class="toggle"><input type="checkbox" id="opt-front"> Camera frontale</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-start" type="button" disabled>Caricamento…</button>
+        <label class="btn btn-ghost" for="file-video">Analizza un video</label>
+        <input type="file" id="file-video" accept="video/*" class="sr-only">
+      </div>
+      <p class="status" id="setup-status" role="status"></p>
+    </section>
+
+    <!-- 2. Allenamento -->
+    <section id="screen-live" class="screen" aria-label="Serie in corso">
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="hud">
+        <div class="hud-top">
+          <p class="hud-exercise" id="hud-exercise"></p>
+          <p class="hud-metric" id="hud-metric"></p>
+        </div>
+        <p class="hud-count" id="hud-count" aria-live="polite">0</p>
+        <p class="hud-feedback" id="hud-feedback" aria-live="polite">Mettiti in posizione</p>
+        <div class="hud-actions">
+          <button class="btn btn-ghost" id="btn-cancel" type="button">Indietro</button>
+          <button class="btn btn-primary" id="btn-finish" type="button">Fine serie</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Riepilogo -->
+    <section id="screen-summary" class="screen" aria-labelledby="summary-title">
+      <p class="eyebrow" id="summary-exercise"></p>
+      <h2 id="summary-title"><span id="summary-total">0</span> <small>ripetizioni</small></h2>
+      <p class="summary-clean" id="summary-clean"></p>
+      <ul class="issue-list" id="summary-issues"></ul>
+      <ol class="rep-list" id="summary-reps"></ol>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-again" type="button">Nuova serie</button>
+        <button class="btn btn-ghost" id="btn-copy" type="button">Copia riepilogo</button>
+        <button class="btn btn-ghost" id="btn-home" type="button">Cambia esercizio</button>
+      </div>
+      <p class="status" id="copy-status" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

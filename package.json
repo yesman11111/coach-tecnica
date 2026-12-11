@@ -1,0 +1,6 @@
+{
+  "name": "coach-tecnica",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test \"test/*.test.js\"" }
+}
