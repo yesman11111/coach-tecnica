@@ -44,7 +44,7 @@ export function createTracker(exercise) {
     return Object.fromEntries(
       Object.entries(metrics).map(([key, value]) => {
         if (!smoothers.has(key)) smoothers.set(key, createSmoother(0.45));
-        return [key, smoothers.get(key)(value)];
+        return [key, Number.isFinite(value) ? smoothers.get(key)(value) : NaN];
       }),
     );
   }

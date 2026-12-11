@@ -2,6 +2,7 @@
 
 import { angleAt, angleFromVertical, LM } from '../geometry.js';
 
+const MIN_SIDE_VISIBILITY = 0.5;
 const MIN_SHOULDER_WIDTH = 0.05; // sotto questa larghezza la vista è di lato: le misure frontali non valgono
 
 /** Angoli principali del lato scelto. */
@@ -43,6 +44,24 @@ export function meanElbow(lm) {
   const l = angleAt(lm[LM.LEFT.SHOULDER], lm[LM.LEFT.ELBOW], lm[LM.LEFT.WRIST]);
   const r = angleAt(lm[LM.RIGHT.SHOULDER], lm[LM.RIGHT.ELBOW], lm[LM.RIGHT.WRIST]);
   return (l + r) / 2;
+}
+
+const seen = (lm, ...ids) => ids.every((i) => (lm[i]?.visibility ?? 1) >= MIN_SIDE_VISIBILITY);
+
+/** Gomito sinistro e destro (NaN se il braccio non si vede): per il confronto tra i lati. */
+export function elbowPair(lm) {
+  const angle = (s) => (seen(lm, s.SHOULDER, s.ELBOW, s.WRIST) ? angleAt(lm[s.SHOULDER], lm[s.ELBOW], lm[s.WRIST]) : NaN);
+  return { elbowL: angle(LM.LEFT), elbowR: angle(LM.RIGHT) };
+}
+
+/** Ginocchio e inclinazione della coscia di ciascuna gamba (affondi). */
+export function legPair(lm) {
+  const leg = (s) => (seen(lm, s.HIP, s.KNEE, s.ANKLE)
+    ? { knee: angleAt(lm[s.HIP], lm[s.KNEE], lm[s.ANKLE]), thigh: angleFromVertical(lm[s.KNEE], lm[s.HIP]) }
+    : { knee: NaN, thigh: NaN });
+  const l = leg(LM.LEFT);
+  const r = leg(LM.RIGHT);
+  return { kneeL: l.knee, kneeR: r.knee, thighL: l.thigh, thighR: r.thigh };
 }
 
 // Landmark richiesti più comuni.

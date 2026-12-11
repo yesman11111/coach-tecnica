@@ -10,6 +10,7 @@ export const legPress = Object.freeze({
   name: 'Leg press',
   cameraHint: 'Telefono di lato, all’altezza del sedile. Devono vedersi anca, ginocchio e caviglia.',
   engine: { restMax: 35, activeMin: 60 },
+  lift: 'fromPeak',
 
   required(side) {
     return [side.HIP, side.KNEE, side.ANKLE];

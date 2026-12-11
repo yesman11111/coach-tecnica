@@ -1,85 +1,120 @@
 import { DAYS, EXERCISES, getExercise, defaultDay } from './exercises/index.js';
 import { createTracker } from './tracker.js';
-import { loadPoseLandmarker, SKELETON } from './pose.js';
+import { loadPoseLandmarker } from './pose.js';
 import { createVoice } from './voice.js';
 import { buildSummary, summaryToText, repSpeech } from './setSummary.js';
+import { createFatigueMonitor, liftDuration } from './fatigue.js';
+import { getTarget, formatTarget, formatLoad, formatClock, targetRepsFor, compareWithTarget, TARGETS_WEEK } from './targets.js';
+import { createRestTimer } from './restTimer.js';
+import { compareSides } from './sides.js';
+import { createSetRecorder, recordingSupported } from './recorder.js';
+import { createHistory } from './history.js';
+import { $, h, setStatus, show, parseLoad } from './ui/dom.js';
+import { drawOverlay, setFeedback, popCount, setRir } from './ui/live.js';
+import * as summaryView from './ui/summaryView.js';
+import { renderHistory } from './ui/historyView.js';
 
-const $ = (id) => document.getElementById(id);
 const voice = createVoice();
+const history = createHistory();
 const NOT_VISIBLE_GRACE_MS = 1200; // avviso "non ti vedo" solo se dura
+const DEFAULT_REST_SEC = 90;
 
 const state = {
+  dayId: defaultDay(),
   exercise: EXERCISES[0],
+  target: null,
+  setNumber: 1,
+  load: null,
   landmarker: null,
   tracker: null,
+  fatigue: null,
+  recorder: null,
+  recording: null,
   reps: [],
   stream: null,
   wakeLock: null,
   running: false,
   source: 'camera', // 'camera' | 'file'
   lastVisibleAt: 0,
+  result: null,
+  historyBack: 'screen-setup',
 };
 
-// ---------- schermate ----------
-function show(screenId) {
-  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('is-active', s.id === screenId);
-}
+const rest = createRestTimer({
+  onTick: (s) => summaryView.setRestClock(s),
+  onWarning: () => voice.speak('dieci secondi'),
+  onDone: () => {
+    summaryView.restDone();
+    voice.speak(`Si riparte: serie ${state.setNumber}`);
+    releaseScreen();
+  },
+});
 
-function setStatus(el, text, isError = false) {
-  el.textContent = text;
-  el.classList.toggle('is-error', isError);
-}
-
-// ---------- setup ----------
+// ---------- scelta giorno ed esercizio ----------
 function renderDayTabs() {
   const tabs = $('day-tabs');
-  const today = defaultDay();
-  DAYS.forEach((day) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'day-tab';
-    btn.role = 'tab';
+  for (const day of DAYS) {
+    const btn = h('button', { className: 'day-tab', text: day.label.slice(0, 3), attrs: { type: 'button', role: 'tab', 'aria-label': day.label } });
     btn.dataset.day = day.id;
-    btn.textContent = day.label.slice(0, 3);
-    btn.setAttribute('aria-label', day.label);
     btn.addEventListener('click', () => selectDay(day.id));
     tabs.append(btn);
-  });
-  selectDay(today);
+  }
+  selectDay(state.dayId);
 }
 
 function selectDay(dayId) {
   const day = DAYS.find((d) => d.id === dayId) ?? DAYS[0];
+  state.dayId = day.id;
   for (const btn of $('day-tabs').children) btn.setAttribute('aria-selected', String(btn.dataset.day === day.id));
-  renderExerciseList(day.exercises);
+  renderExerciseList(day);
 }
 
-function renderExerciseList(exercises) {
+function renderExerciseList(day) {
   const list = $('exercise-list');
   for (const old of list.querySelectorAll('.exercise-option')) old.remove();
-  exercises.forEach((ex, i) => {
-    const label = document.createElement('label');
-    label.className = 'exercise-option';
-    const input = document.createElement('input');
-    input.type = 'radio';
-    input.name = 'exercise';
-    input.value = ex.id;
+  day.exercises.forEach((ex, i) => {
+    const input = h('input', { attrs: { type: 'radio', name: 'exercise', value: ex.id } });
     input.checked = i === 0;
     input.addEventListener('change', () => selectExercise(ex.id));
-    const name = document.createElement('span');
-    name.textContent = ex.name;
-    const num = document.createElement('span');
-    num.className = 'num';
-    num.textContent = String(i + 1).padStart(2, '0');
-    label.append(input, name, num);
-    list.append(label);
+    const target = formatTarget(getTarget(day.id, ex.id));
+    const text = h('span', { className: 'option-text' }, [
+      h('span', { text: ex.name }),
+      ...(target ? [h('small', { className: 'option-target', text: target })] : []),
+    ]);
+    list.append(h('label', { className: 'exercise-option' }, [input, text, h('span', { className: 'num', text: String(i + 1).padStart(2, '0') })]));
   });
-  selectExercise(exercises[0].id);
+  selectExercise(day.exercises[0].id);
+}
+
+/** Serie già fatte oggi per questo esercizio: la prossima riparte da lì. */
+function setsDoneToday(exerciseId) {
+  const today = new Date().toISOString().slice(0, 10);
+  return history.forExercise(exerciseId).filter((e) => e.at.startsWith(today) && e.day === state.dayId).length;
 }
 
 function selectExercise(id) {
   state.exercise = getExercise(id);
+  state.target = getTarget(state.dayId, id);
+  state.setNumber = setsDoneToday(id) + 1;
   $('camera-hint').textContent = state.exercise.cameraHint;
+  $('opt-load').value = state.target?.load ? String(state.target.load).replace('.', ',') : '';
+  renderTargetInfo();
+}
+
+function renderTargetInfo() {
+  const t = state.target;
+  const box = $('target-info');
+  if (!t) {
+    box.replaceChildren();
+    return;
+  }
+  const goal = targetRepsFor(t, state.setNumber);
+  const next = goal ? `Prossima: serie ${state.setNumber} di ${t.reps.length}, obiettivo ${goal}` : `Serie previste fatte (${t.reps.length})`;
+  box.replaceChildren(
+    h('strong', { text: `${TARGETS_WEEK}: ${formatTarget(t)} · recupero ${formatClock(t.restSec)}` }),
+    h('span', { text: next }),
+    ...(t.note ? [h('span', { className: 'note', text: t.note })] : []),
+  );
 }
 
 async function initModel() {
@@ -112,7 +147,7 @@ async function startCamera() {
   video.removeAttribute('src');
   await video.play();
   state.stream = stream;
-  $('video').parentElement.classList.toggle('is-mirrored', facingMode === 'user');
+  video.parentElement.classList.toggle('is-mirrored', facingMode === 'user');
 }
 
 async function startFile(file) {
@@ -121,7 +156,7 @@ async function startFile(file) {
   video.src = URL.createObjectURL(file);
   video.loop = false;
   await video.play();
-  $('video').parentElement.classList.remove('is-mirrored');
+  video.parentElement.classList.remove('is-mirrored');
 }
 
 function stopSources() {
@@ -135,23 +170,42 @@ function stopSources() {
 }
 
 async function keepScreenOn() {
+  if (state.wakeLock) return;
   try {
-    state.wakeLock = await navigator.wakeLock?.request('screen');
+    state.wakeLock = (await navigator.wakeLock?.request('screen')) ?? null;
   } catch (err) {
     console.warn('Wake lock non disponibile', err);
   }
 }
 
+function releaseScreen() {
+  state.wakeLock?.release?.().catch(() => {});
+  state.wakeLock = null;
+}
+
+function discardRecording() {
+  if (state.recording?.url) URL.revokeObjectURL(state.recording.url);
+  state.recording = null;
+  $('review-video').removeAttribute('src');
+}
+
 // ---------- serie ----------
 async function beginSet(source, file) {
+  rest.stop();
+  summaryView.hideRest();
+  discardRecording();
   voice.enabled = $('opt-voice').checked;
   voice.prime();
+  state.load = parseLoad($('opt-load').value);
   state.source = source;
   state.reps = [];
   state.tracker = createTracker(state.exercise);
+  state.fatigue = createFatigueMonitor();
   state.lastVisibleAt = performance.now();
   $('hud-exercise').textContent = state.exercise.name;
+  $('hud-target').textContent = source === 'camera' ? hudTargetText() : 'Analisi video';
   $('hud-count').textContent = '0';
+  setRir(null);
   setFeedback('Mettiti in posizione', null);
   show('screen-live');
   try {
@@ -163,9 +217,29 @@ async function beginSet(source, file) {
     setStatus($('setup-status'), cameraErrorMessage(err), true);
     return;
   }
+  startRecording(source);
   await keepScreenOn();
   state.running = true;
   requestAnimationFrame(loop);
+}
+
+function startRecording(source) {
+  state.recorder = source === 'camera' && $('opt-record').checked ? createSetRecorder($('video'), $('overlay')) : null;
+  try {
+    state.recorder?.start(performance.now());
+  } catch (err) {
+    console.warn('Registrazione non disponibile', err);
+    state.recorder = null;
+  }
+}
+
+function hudTargetText() {
+  const load = formatLoad(state.load);
+  const goal = targetRepsFor(state.target, state.setNumber);
+  const parts = [`Serie ${state.setNumber}${state.target ? ` di ${state.target.reps.length}` : ''}`];
+  if (load) parts.push(load);
+  if (goal) parts.push(`obiettivo ${goal}`);
+  return parts.join(' · ');
 }
 
 function cameraErrorMessage(err) {
@@ -183,6 +257,7 @@ function loop() {
     const landmarks = result.landmarks?.[0];
     const t = state.source === 'file' ? video.currentTime * 1000 : now;
     drawOverlay(landmarks);
+    state.recorder?.drawFrame();
     handleFrame(state.tracker.update(landmarks, t), now);
   }
   if (state.source === 'file' && video.ended) {
@@ -199,113 +274,114 @@ function handleFrame(frame, now) {
   }
   state.lastVisibleAt = now;
   $('hud-metric').textContent = state.exercise.liveLabel(frame.metrics);
-  if (!frame.rep) return;
+  if (frame.rep) onRep(frame.rep);
+}
 
-  const { index, feedback } = frame.rep;
-  state.reps = [...state.reps, { index, feedback, peakDepth: frame.rep.peakDepth }];
-  const count = $('hud-count');
-  count.textContent = String(index);
-  count.classList.remove('is-pop');
-  void count.offsetWidth; // riavvia l'animazione
-  count.classList.add('is-pop');
+function onRep(rep) {
+  const { index, feedback } = rep;
+  const liftMs = liftDuration(rep, state.exercise.lift);
+  const fatigue = state.fatigue.push(liftMs);
+  const sides = state.exercise.bilateral?.classify(rep) ?? [];
+  state.reps = [...state.reps, { index, feedback, liftMs, lossPct: fatigue.lossPct, startT: rep.samples[0].t, sides }];
 
+  popCount(index);
+  setRir(fatigue.rir?.label);
   const warn = feedback.find((f) => f.level === 'warn');
-  setFeedback(warn ? warn.msg : 'Ripetizione pulita', warn ? 'warn' : 'ok');
-  voice.speak(repSpeech(index, feedback));
+  if (fatigue.alert && !warn) setFeedback(fatigue.alert.msg, 'warn');
+  else setFeedback(warn ? warn.msg : 'Ripetizione pulita', warn ? 'warn' : 'ok');
+
+  const goal = state.source === 'camera' ? targetRepsFor(state.target, state.setNumber) : null;
+  const extras = [fatigue.alert?.speech, index === goal ? 'obiettivo raggiunto' : null].filter(Boolean);
+  voice.speak([repSpeech(index, feedback), ...extras].join(', '));
 }
 
-function setFeedback(text, level) {
-  const el = $('hud-feedback');
-  el.textContent = text;
-  el.classList.toggle('is-ok', level === 'ok');
-  el.classList.toggle('is-warn', level === 'warn');
-}
-
-function drawOverlay(landmarks) {
-  const canvas = $('overlay');
-  const video = $('video');
-  const w = video.videoWidth || canvas.clientWidth;
-  const h = video.videoHeight || canvas.clientHeight;
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, w, h);
-  if (!landmarks) return;
-  ctx.lineWidth = Math.max(3, w / 220);
-  ctx.strokeStyle = 'rgba(212, 255, 58, 0.9)';
-  ctx.fillStyle = '#f2f0ea';
-  for (const [a, b] of SKELETON) {
-    const p = landmarks[a];
-    const q = landmarks[b];
-    if ((p.visibility ?? 0) < 0.5 || (q.visibility ?? 0) < 0.5) continue;
-    ctx.beginPath();
-    ctx.moveTo(p.x * w, p.y * h);
-    ctx.lineTo(q.x * w, q.y * h);
-    ctx.stroke();
-  }
-  for (const i of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
-    const p = landmarks[i];
-    if ((p.visibility ?? 0) < 0.5) continue;
-    ctx.beginPath();
-    ctx.arc(p.x * w, p.y * h, ctx.lineWidth * 1.4, 0, Math.PI * 2);
-    ctx.fill();
+async function stopRecorder() {
+  const recorder = state.recorder;
+  state.recorder = null;
+  if (!recorder) return null;
+  try {
+    return await recorder.stop();
+  } catch (err) {
+    console.warn('Registrazione non salvata', err);
+    return null;
   }
 }
 
-function endRunning() {
-  state.running = false;
+async function finishSet() {
+  if (!state.running) return;
+  state.running = false; // ferma il loop prima di chiudere la registrazione
+  const recording = await stopRecorder();
   stopSources();
-  state.wakeLock?.release?.().catch(() => {});
-  state.wakeLock = null;
-}
 
-function finishSet() {
-  endRunning();
-  renderSummary(buildSummary(state.exercise.name, state.reps));
+  const result = buildResult(recording);
+  state.result = result;
+  state.recording = recording;
+  const counts = state.source === 'camera' && result.reps.length > 0;
+  if (counts) {
+    result.saved = history.add(historyEntry(result));
+    state.setNumber += 1;
+  }
+  summaryView.renderSummary(result);
   show('screen-summary');
-  voice.speak(`Fine serie, ${state.reps.length} ripetizioni`);
+  $('btn-again').textContent = counts ? `Inizia serie ${state.setNumber}` : 'Nuova serie';
+
+  const speech = [`Fine serie, ${result.reps.length} ripetizioni`];
+  if (result.compare?.goal) speech.push(result.compare.diff >= 0 ? 'obiettivo raggiunto' : `obiettivo ${result.compare.goal}`);
+  voice.speak(speech.join(', '));
+
+  if (counts) {
+    const seconds = state.target?.restSec ?? DEFAULT_REST_SEC;
+    summaryView.showRest(seconds);
+    rest.start(seconds);
+  } else {
+    releaseScreen();
+  }
 }
 
-// ---------- riepilogo ----------
-function renderSummary(summary) {
-  state.lastSummary = summary;
-  $('summary-exercise').textContent = summary.exerciseName;
-  $('summary-total').textContent = String(summary.total);
-  $('summary-clean').textContent = summary.total ? `${summary.clean} pulite su ${summary.total}` : 'Nessuna ripetizione rilevata';
+function buildResult(recording) {
+  const reps = state.reps;
+  const isCamera = state.source === 'camera';
+  return {
+    exerciseId: state.exercise.id,
+    summary: buildSummary(state.exercise.name, reps),
+    reps,
+    compare: isCamera && state.target ? compareWithTarget(state.target, state.setNumber, reps.length) : null,
+    sides: state.exercise.bilateral ? compareSides(reps.map((r) => r.sides), state.exercise.bilateral) : null,
+    fatigue: state.fatigue.final,
+    recording,
+    load: state.load,
+    setNumber: state.setNumber,
+    setLabel: isCamera ? `serie ${state.setNumber}${state.load != null ? ` · ${formatLoad(state.load)}` : ''}` : 'video',
+  };
+}
 
-  const issues = $('summary-issues');
-  issues.replaceChildren(
-    ...summary.issues.map((issue) => {
-      const li = document.createElement('li');
-      li.textContent = `${issue.label} – rip. ${issue.reps.join(', ')}`;
-      return li;
-    }),
-  );
-
-  const reps = $('summary-reps');
-  reps.replaceChildren(
-    ...state.reps.map((rep) => {
-      const li = document.createElement('li');
-      const n = document.createElement('strong');
-      n.textContent = String(rep.index);
-      const text = document.createElement('span');
-      for (const f of rep.feedback) {
-        const line = document.createElement('div');
-        line.className = f.level;
-        line.textContent = f.msg;
-        text.append(line);
-      }
-      li.append(n, text);
-      return li;
-    }),
-  );
-  setStatus($('copy-status'), '');
+function historyEntry(result) {
+  return {
+    at: new Date().toISOString(),
+    day: state.dayId,
+    exerciseId: result.exerciseId,
+    setNumber: result.setNumber,
+    load: result.load,
+    reps: result.summary.total,
+    clean: result.summary.clean,
+    targetReps: result.compare?.goal ?? null,
+    lossPct: result.fatigue?.lossPct ?? null,
+    rir: result.fatigue?.rir.label ?? null,
+    issues: result.summary.issues.map((i) => i.label),
+    sides: result.sides?.msg ?? null,
+  };
 }
 
 async function copySummary() {
-  const text = summaryToText(state.lastSummary);
+  const r = state.result;
+  const lines = [
+    summaryToText(r.summary),
+    r.load != null ? `Carico: ${formatLoad(r.load)}` : null,
+    r.compare?.msg,
+    r.fatigue ? `Fatica stimata: ${r.fatigue.rir.label}` : null,
+    r.sides?.msg,
+  ];
+  const text = lines.filter(Boolean).join('\n');
   try {
     await navigator.clipboard.writeText(text);
     setStatus($('copy-status'), 'Copiato: incollalo nella chat con il coach.');
@@ -313,6 +389,30 @@ async function copySummary() {
     console.warn(err);
     setStatus($('copy-status'), text);
   }
+}
+
+function openHistory(from) {
+  state.historyBack = from;
+  const draw = (id) => renderHistory(history, id, draw);
+  draw(state.exercise.id);
+  show('screen-history');
+}
+
+function backToSetup() {
+  rest.stop();
+  summaryView.hideRest();
+  releaseScreen();
+  renderTargetInfo();
+  show('screen-setup');
+}
+
+async function cancelSet() {
+  state.running = false;
+  const rec = await stopRecorder();
+  if (rec?.url) URL.revokeObjectURL(rec.url);
+  stopSources();
+  releaseScreen();
+  show('screen-setup');
 }
 
 // ---------- eventi ----------
@@ -329,18 +429,36 @@ function bindEvents() {
     beginSet('file', file);
   });
   $('btn-finish').addEventListener('click', finishSet);
-  $('btn-cancel').addEventListener('click', () => {
-    endRunning();
-    show('screen-setup');
-  });
+  $('btn-cancel').addEventListener('click', cancelSet);
   $('btn-again').addEventListener('click', () => beginSet('camera'));
   $('btn-copy').addEventListener('click', copySummary);
-  $('btn-home').addEventListener('click', () => show('screen-setup'));
+  $('btn-home').addEventListener('click', backToSetup);
+  $('btn-rest-add').addEventListener('click', () => rest.add(30));
+  $('btn-rest-skip').addEventListener('click', () => {
+    rest.stop();
+    summaryView.hideRest();
+    releaseScreen();
+  });
+  $('btn-history').addEventListener('click', () => openHistory('screen-setup'));
+  $('btn-summary-history').addEventListener('click', () => openHistory('screen-summary'));
+  $('btn-history-back').addEventListener('click', () => show(state.historyBack));
+  $('opt-load').addEventListener('change', () => {
+    const raw = $('opt-load').value;
+    const invalid = raw.trim() !== '' && parseLoad(raw) === null;
+    setStatus($('setup-status'), invalid ? 'Carico non valido: scrivi solo il numero (es. 27,5).' : '', invalid);
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.running) keepScreenOn();
+    if (document.visibilityState === 'visible' && (state.running || rest.running)) {
+      state.wakeLock = null; // il sistema lo rilascia quando la pagina va in background
+      keepScreenOn();
+    }
   });
 }
 
+if (!recordingSupported()) {
+  $('opt-record').checked = false;
+  $('opt-record').disabled = true;
+}
 renderDayTabs();
 bindEvents();
 initModel();

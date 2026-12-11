@@ -1,7 +1,8 @@
 // Esercizi per le gambe e il core (oltre a leg press e stacchi, che hanno file propri).
 
 import { defineExercise, deg, HINT } from './define.js';
-import { sideAngles, frontKnee, REQ } from './measures.js';
+import { sideAngles, frontKnee, legPair, REQ } from './measures.js';
+import { byFrontLeg } from '../sides.js';
 import { peakAtMost, peakAtLeast, restReachesAtLeast, rangeAtMost, rangeAtLeast, phaseAtLeast } from './checks.js';
 
 export const lunge = defineExercise({
@@ -11,9 +12,11 @@ export const lunge = defineExercise({
   required: REQ.leg,
   measure(lm, s) {
     const front = frontKnee(lm);
-    return { depth: 180 - front, front, torso: sideAngles(lm, s).torso };
+    return { depth: 180 - front, front, torso: sideAngles(lm, s).torso, ...legPair(lm) };
   },
   engine: { restMax: 30, activeMin: 60 },
+  lift: 'fromPeak',
+  bilateral: byFrontLeg(),
   live: (m) => `Ginocchio avanti ${deg(m.front)}`,
   checks: [
     peakAtMost('front', 100, (v) => `Poco profondo: ginocchio a ${v}°`, 'scendi di più'),

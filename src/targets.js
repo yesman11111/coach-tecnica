@@ -1,0 +1,84 @@
+// Obiettivi della prossima seduta per ogni giorno: carico, ripetizioni per serie, recupero.
+// Vanno aggiornati dopo ogni allenamento (stessi valori della scheda mandata in chat).
+
+export const TARGETS_WEEK = 'Settimana 14–20/12';
+
+const REST = Object.freeze({ heavy: 150, compound: 120, isolation: 90, short: 60 });
+
+const t = (load, reps, rest, note = '') => Object.freeze({ load, reps: Object.freeze(reps), restSec: rest, note });
+
+// Chiave: `${giorno}:${esercizio}` (panca ai cavi e reverse pec deck cambiano tra i giorni).
+const TARGETS = Object.freeze({
+  'lun:leg-press': t(120, [8, 7, 7], REST.heavy, 'Avvicinamento 110×5. Se fai meno di 6 alla prima serie torna a 110.'),
+  'lun:rdl': t(null, [8, 8, 8], REST.heavy, 'Carico successivo a 25 (27,5 o 30).'),
+  'lun:lunge': t(60, [12, 12], REST.compound, 'Parti con la sinistra; la destra pareggia.'),
+  'lun:leg-extension': t(30, [13, 12], REST.isolation),
+  'lun:leg-curl': t(35, [13, 12, 11], REST.isolation),
+  'lun:calf-standing': t(30, [15, 15], REST.short, 'Pausa di 1" in allungamento.'),
+  'lun:calf-press': t(30, [17], REST.short),
+  'lun:lateral-cable': t(5, [22, 20, 19, 18, 17], REST.short),
+  'lun:lat-neutral': t(50, [12, 12, 11, 10], REST.compound),
+
+  'mar:cable-curl': t(40, [12, 12, 11], REST.isolation),
+  'mar:french-press': t(35, [12, 12, 11], REST.isolation),
+  'mar:hammer-curl': t(14, [12, 12], REST.isolation),
+  'mar:pushdown-rope': t(35, [12, 12, 11], REST.isolation),
+  'mar:reverse-pec-deck': t(10, [20, 17, 15], REST.short),
+
+  'mer:lateral-dumbbell': t(6, [20, 20, 20, 18, 16], REST.short),
+  'mer:incline-cable-press': t(25, [10, 10, 10, 9], REST.compound, 'A 10/10/10/10 si passa a 30.'),
+  'mer:pull-up': t(0, [10, 9, 8], REST.compound, 'Corpo libero. Oltre 10/10/10 → zavorra.'),
+  'mer:chest-press': t(55, [12, 11, 10], REST.compound),
+  'mer:cable-row': t(40, [12, 12, 11], REST.compound),
+  'mer:flies': t(15, [15, 15], REST.isolation),
+  'mer:cable-crunch': t(null, [12, 12], REST.short, 'Non saltarlo.'),
+
+  'ven:rear-delt-cable': t(5, [21, 20, 20, 19, 18], REST.short),
+  'ven:lat-wide': t(45, [11, 10, 10, 9], REST.compound),
+  'ven:t-bar': t(50, [10, 10, 9], REST.compound),
+  'ven:pullover': t(30, [13, 12, 11], REST.isolation),
+  'ven:incline-cable-press': t(30, [7, 6, 6], REST.compound, 'Se fai meno di 6 torna a 25.'),
+  'ven:reverse-pec-deck': t(10, [20, 20, 18], REST.short),
+  'ven:spider-curl': t(12, [12, 11, 10], REST.isolation),
+  'ven:pushdown-bar': t(40, [12, 11], REST.isolation),
+  'ven:pallof': t(null, [12, 12], REST.short, 'Per lato. Non saltarlo.'),
+});
+
+export function getTarget(dayId, exerciseId) {
+  return TARGETS[`${dayId}:${exerciseId}`] ?? null;
+}
+
+export function formatLoad(load) {
+  if (load === 0) return 'corpo libero';
+  if (load == null) return '';
+  return `${String(load).replace('.', ',')} kg`;
+}
+
+/** "120 kg · 8/7/7" */
+export function formatTarget(target) {
+  if (!target) return '';
+  const load = formatLoad(target.load);
+  return [load, target.reps.join('/')].filter(Boolean).join(' · ');
+}
+
+/** Ripetizioni obiettivo della serie n (1-based); oltre l'ultima serie prevista, null. */
+export function targetRepsFor(target, setNumber) {
+  return target?.reps[setNumber - 1] ?? null;
+}
+
+/** Confronto tra ripetizioni fatte e obiettivo della serie. */
+export function compareWithTarget(target, setNumber, done) {
+  const goal = targetRepsFor(target, setNumber);
+  if (goal == null) {
+    return { goal: null, diff: null, msg: target ? `Serie extra (previste ${target.reps.length})` : '' };
+  }
+  const diff = done - goal;
+  const sign = diff > 0 ? `+${diff}` : String(diff);
+  const verdict = diff >= 0 ? 'obiettivo raggiunto' : 'sotto obiettivo';
+  return { goal, diff, msg: `Serie ${setNumber}: ${done} su ${goal} (${diff === 0 ? '=' : sign}), ${verdict}` };
+}
+
+export function formatClock(totalSec) {
+  const s = Math.max(0, Math.ceil(totalSec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}

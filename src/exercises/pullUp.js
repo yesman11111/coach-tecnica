@@ -10,6 +10,7 @@ export const pullUp = Object.freeze({
   name: 'Trazioni',
   cameraHint: 'Telefono di fronte o di lato, un po’ lontano: devono vedersi mani, testa e gomiti.',
   engine: { restMax: 30, activeMin: 70 },
+  lift: 'toPeak',
 
   required(side) {
     return [LM.NOSE, side.SHOULDER, side.ELBOW, side.WRIST];

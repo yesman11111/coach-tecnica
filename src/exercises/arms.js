@@ -1,20 +1,25 @@
 // Bicipiti e tricipiti.
 
 import { defineExercise, deg, HINT } from './define.js';
-import { sideAngles, REQ } from './measures.js';
+import { sideAngles, elbowPair, REQ } from './measures.js';
+import { byMovement } from '../sides.js';
+
+const FLEX = byMovement('elbowL', 'elbowR', { better: 'lower', label: 'gomito' });
+const EXTEND = byMovement('elbowL', 'elbowR', { better: 'higher', label: 'gomito' });
 import { peakAtMost, peakAtLeast, restReachesAtLeast, restReachesAtMost, rangeAtMost, phaseAtLeast } from './checks.js';
 
 function curl(id, name, { checkTorso = true } = {}) {
   return defineExercise({
     id,
     name,
-    hint: HINT.side,
+    hint: HINT.side + HINT.arms,
     required: REQ.armTorso,
     measure(lm, s) {
       const { elbow, upperArm, torso } = sideAngles(lm, s);
-      return { depth: 180 - elbow, elbow, upperArm, torso };
+      return { depth: 180 - elbow, elbow, upperArm, torso, ...elbowPair(lm) };
     },
     engine: { restMax: 30, activeMin: 80 },
+    bilateral: FLEX,
     live: (m) => `Gomito ${deg(m.elbow)}`,
     checks: [
       peakAtMost('elbow', 60, (v) => `Chiusura incompleta (${v}°)`, 'chiudi di più'),
@@ -33,13 +38,14 @@ export const spiderCurl = curl('spider-curl', 'Curl su panca inclinata', { check
 export const frenchPress = defineExercise({
   id: 'french-press',
   name: 'French press ai cavi',
-  hint: HINT.side,
+  hint: HINT.side + HINT.arms,
   required: REQ.armTorso,
   measure(lm, s) {
     const { elbow, upperArm } = sideAngles(lm, s);
-    return { depth: elbow, elbow, upperArm };
+    return { depth: elbow, elbow, upperArm, ...elbowPair(lm) };
   },
   engine: { restMax: 100, activeMin: 135 },
+  bilateral: EXTEND,
   live: (m) => `Gomito ${deg(m.elbow)}`,
   checks: [
     peakAtLeast('elbow', 160, (v) => `Non estendi del tutto (${v}°)`, 'estendi completamente'),
@@ -53,13 +59,14 @@ function pushdown(id, name) {
   return defineExercise({
     id,
     name,
-    hint: HINT.side,
+    hint: HINT.side + HINT.arms,
     required: REQ.armTorso,
     measure(lm, s) {
       const { elbow, upperArm, torso } = sideAngles(lm, s);
-      return { depth: elbow, elbow, upperArm, torso };
+      return { depth: elbow, elbow, upperArm, torso, ...elbowPair(lm) };
     },
     engine: { restMax: 110, activeMin: 140 },
+    bilateral: EXTEND,
     live: (m) => `Gomito ${deg(m.elbow)}`,
     checks: [
       peakAtLeast('elbow', 160, (v) => `Non estendi del tutto (${v}°)`, 'estendi completamente'),

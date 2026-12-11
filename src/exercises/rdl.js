@@ -10,6 +10,7 @@ export const rdl = Object.freeze({
   name: 'Stacchi gambe tese',
   cameraHint: 'Telefono di lato, all’altezza dell’anca, a 3–4 m. Tutto il corpo e il bilanciere in vista.',
   engine: { restMax: 20, activeMin: 40 },
+  lift: 'fromPeak',
 
   required(side) {
     return [side.SHOULDER, side.HIP, side.KNEE, side.ANKLE, side.WRIST];

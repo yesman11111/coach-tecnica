@@ -15,6 +15,15 @@ Tutta la scheda (28 esercizi), divisi per giorno: l'app si apre sul giorno di og
 Per ogni esercizio: ampiezza del movimento, posizione di partenza, compensi (busto che dondola, gomiti che si spostano) e velocità della fase negativa.
 Polpacci, croci, alzate posteriori e crunch usano un conteggio adattivo: l'app impara l'escursione durante la serie.
 
+## Durante e dopo la serie
+
+- **Obiettivi del giorno**: carico, ripetizioni per serie e recupero della settimana (`src/targets.js`, da aggiornare dopo ogni seduta). A fine serie confronta le ripetizioni con l'obiettivo.
+- **RIR stimato dalla velocità**: dalla 3ª ripetizione confronta la velocità della spinta con le prime due; al −25% dice "ancora una o due", al −40% "vicino al cedimento".
+- **Timer di recupero** automatico dopo ogni serie, con avviso a 10" e "+30\"" / "Salta".
+- **Sinistra/destra**: negli affondi (gamba avanti) e nei curl/tricipiti se inquadrati di fronte.
+- **Video della serie** con lo scheletro sopra: "Rivedi la peggiore", tocca una ripetizione per rivederla, "Salva video".
+- **Storico** sul telefono (localStorage): grafico del massimale stimato (Epley) o delle ripetizioni a corpo libero, ultime serie.
+
 Oltre alla fotocamera in diretta puoi anche caricare un video già registrato ("Analizza un video").
 A fine serie: riepilogo con errori per ripetizione e "Copia riepilogo" da incollare in chat.
 

@@ -14,7 +14,10 @@
     <!-- 1. Scelta esercizio -->
     <section id="screen-setup" class="screen is-active" aria-labelledby="setup-title">
       <header class="setup-head">
-        <p class="eyebrow">Coach tecnica</p>
+        <div class="head-row">
+          <p class="eyebrow">Coach tecnica</p>
+          <button class="link-btn" id="btn-history" type="button">Storico</button>
+        </div>
         <h1 id="setup-title">Che cosa<br>alleni?</h1>
       </header>
 
@@ -24,10 +27,18 @@
         <legend class="sr-only">Esercizio</legend>
       </fieldset>
 
+      <div class="target-info" id="target-info" aria-live="polite"></div>
+
       <p class="hint" id="camera-hint" aria-live="polite"></p>
+
+      <label class="load-field">
+        <span>Carico (kg)</span>
+        <input id="opt-load" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+      </label>
 
       <div class="options">
         <label class="toggle"><input type="checkbox" id="opt-voice" checked> Voce</label>
+        <label class="toggle"><input type="checkbox" id="opt-record" checked> Registra la serie</label>
         <label class="toggle"><input type="checkbox" id="opt-front"> Camera frontale</label>
       </div>
 
@@ -50,6 +61,8 @@
           <p class="hud-exercise" id="hud-exercise"></p>
           <p class="hud-metric" id="hud-metric"></p>
         </div>
+        <p class="hud-target" id="hud-target"></p>
+        <p class="hud-rir" id="hud-rir" hidden></p>
         <p class="hud-count" id="hud-count" aria-live="polite">0</p>
         <p class="hud-feedback" id="hud-feedback" aria-live="polite">Mettiti in posizione</p>
         <div class="hud-actions">
@@ -64,14 +77,54 @@
       <p class="eyebrow" id="summary-exercise"></p>
       <h2 id="summary-title"><span id="summary-total">0</span> <small>ripetizioni</small></h2>
       <p class="summary-clean" id="summary-clean"></p>
+
+      <div class="rest" id="rest" hidden>
+        <p class="rest-label" id="rest-label">Recupero</p>
+        <p class="rest-clock" id="rest-clock" aria-live="off">0:00</p>
+        <div class="rest-actions">
+          <button class="btn btn-ghost" id="btn-rest-add" type="button">+30"</button>
+          <button class="btn btn-ghost" id="btn-rest-skip" type="button">Salta</button>
+        </div>
+      </div>
+
+      <ul class="summary-lines" id="summary-lines"></ul>
       <ul class="issue-list" id="summary-issues"></ul>
+
+      <section class="review" id="summary-video" hidden aria-label="Video della serie">
+        <video id="review-video" playsinline controls muted></video>
+        <div class="review-actions">
+          <button class="btn btn-ghost" id="btn-worst" type="button" hidden></button>
+          <a class="btn btn-ghost" id="btn-save-video" href="#" download>Salva video</a>
+        </div>
+      </section>
+
       <ol class="rep-list" id="summary-reps"></ol>
       <div class="actions">
         <button class="btn btn-primary" id="btn-again" type="button">Nuova serie</button>
         <button class="btn btn-ghost" id="btn-copy" type="button">Copia riepilogo</button>
-        <button class="btn btn-ghost" id="btn-home" type="button">Cambia esercizio</button>
+        <div class="actions-row">
+          <button class="btn btn-ghost" id="btn-summary-history" type="button">Storico</button>
+          <button class="btn btn-ghost" id="btn-home" type="button">Esercizi</button>
+        </div>
       </div>
       <p class="status" id="copy-status" role="status"></p>
+    </section>
+
+    <!-- 4. Storico -->
+    <section id="screen-history" class="screen" aria-labelledby="history-title">
+      <div class="head-row">
+        <p class="eyebrow">Storico</p>
+        <button class="link-btn" id="btn-history-back" type="button">Indietro</button>
+      </div>
+      <h2 id="history-title" class="history-title">Progressi</h2>
+      <label class="select-field">
+        <span class="sr-only">Esercizio</span>
+        <select id="history-exercise"></select>
+      </label>
+      <div class="history-chart" id="history-chart"></div>
+      <p class="history-stats" id="history-stats"></p>
+      <ol class="history-list" id="history-list"></ol>
+      <p class="hint">Lo storico resta su questo telefono, nel browser.</p>
     </section>
   </main>
   <script type="module" src="src/app.js"></script>

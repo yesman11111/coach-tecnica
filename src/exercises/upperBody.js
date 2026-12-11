@@ -18,6 +18,7 @@ function press(id, name, bottomElbow) {
       return { depth: 180 - elbow, elbow };
     },
     engine: { restMax: 30, activeMin: 65 },
+    lift: 'fromPeak',
     live: (m) => `Gomito ${deg(m.elbow)}`,
     checks: [
       peakAtMost('elbow', bottomElbow, (v) => `Discesa corta (gomito ${v}°)`, 'scendi di più, allunga il petto'),
