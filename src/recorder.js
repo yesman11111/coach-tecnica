@@ -67,7 +67,7 @@ export function createSetRecorder(video, overlay) {
             return;
           }
           const blob = new Blob(chunks, { type });
-          resolve({ url: URL.createObjectURL(blob), mime: type, startedAt, size: blob.size });
+          resolve({ url: URL.createObjectURL(blob), blob, mime: type, startedAt, size: blob.size });
         }, { once: true });
         recorder.stop();
       });

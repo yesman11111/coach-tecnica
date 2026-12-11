@@ -24,6 +24,10 @@ Polpacci, croci, alzate posteriori e crunch usano un conteggio adattivo: l'app i
 - **Video della serie** con lo scheletro sopra: "Rivedi la peggiore", tocca una ripetizione per rivederla, "Salva video".
 - **Storico** sul telefono (localStorage): grafico del massimale stimato (Epley) o delle ripetizioni a corpo libero, ultime serie.
 
+- **Taratura personale**: dopo 6 ripetizioni pulite di un esercizio impara la tua escursione abituale; poi avvisa se una ripetizione è più corta del 20% e fa partire subito il conteggio adattivo.
+- **Invia al coach**: video + file `.json` con le misure e i punti del corpo di ogni fotogramma. Su iPhone: "Salva su File" › iCloud Drive › *Coach tecnica* (cartella letta dal Mac).
+- **Storico**: "Copia tutto lo storico" (testo da incollare in chat), "Cancella oggi" (serie e taratura di oggi), "Azzera taratura".
+
 Oltre alla fotocamera in diretta puoi anche caricare un video già registrato ("Analizza un video").
 A fine serie: riepilogo con errori per ripetizione e "Copia riepilogo" da incollare in chat.
 

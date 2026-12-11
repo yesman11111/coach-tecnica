@@ -8,7 +8,9 @@ import { getTarget, formatTarget, formatLoad, formatClock, targetRepsFor, compar
 import { createRestTimer } from './restTimer.js';
 import { compareSides } from './sides.js';
 import { createSetRecorder, recordingSupported } from './recorder.js';
-import { createHistory } from './history.js';
+import { createHistory, historyToText, localDay } from './history.js';
+import { createCalibration, repRange, personalRomWarning } from './calibration.js';
+import { createFrameLog, compactFrame, buildSetData, setFileBase, sendToCoach } from './share.js';
 import { $, h, setStatus, show, parseLoad } from './ui/dom.js';
 import { drawOverlay, setFeedback, popCount, setRir } from './ui/live.js';
 import * as summaryView from './ui/summaryView.js';
@@ -16,6 +18,8 @@ import { renderHistory } from './ui/historyView.js';
 
 const voice = createVoice();
 const history = createHistory();
+const calibration = createCalibration();
+const frameLog = createFrameLog();
 const NOT_VISIBLE_GRACE_MS = 1200; // avviso "non ti vedo" solo se dura
 const DEFAULT_REST_SEC = 90;
 
@@ -38,6 +42,9 @@ const state = {
   lastVisibleAt: 0,
   result: null,
   historyBack: 'screen-setup',
+  historyExerciseId: null,
+  profile: null,
+  frames: [],
 };
 
 const rest = createRestTimer({
@@ -88,8 +95,8 @@ function renderExerciseList(day) {
 
 /** Serie già fatte oggi per questo esercizio: la prossima riparte da lì. */
 function setsDoneToday(exerciseId) {
-  const today = new Date().toISOString().slice(0, 10);
-  return history.forExercise(exerciseId).filter((e) => e.at.startsWith(today) && e.day === state.dayId).length;
+  const today = localDay();
+  return history.forExercise(exerciseId).filter((e) => localDay(new Date(e.at)) === today && e.day === state.dayId).length;
 }
 
 function selectExercise(id) {
@@ -103,18 +110,21 @@ function selectExercise(id) {
 
 function renderTargetInfo() {
   const t = state.target;
-  const box = $('target-info');
-  if (!t) {
-    box.replaceChildren();
-    return;
+  const p = calibration.profile(state.exercise.id);
+  const calib = p.ready
+    ? `Taratura personale attiva (${p.count} ripetizioni pulite)`
+    : `Taratura personale: ${p.count} di ${p.needed} ripetizioni pulite`;
+  const lines = [];
+  if (t) {
+    const goal = targetRepsFor(t, state.setNumber);
+    lines.push(
+      h('strong', { text: `${TARGETS_WEEK}: ${formatTarget(t)} · recupero ${formatClock(t.restSec)}` }),
+      h('span', { text: goal ? `Prossima: serie ${state.setNumber} di ${t.reps.length}, obiettivo ${goal}` : `Serie previste fatte (${t.reps.length})` }),
+      ...(t.note ? [h('span', { className: 'note', text: t.note })] : []),
+    );
   }
-  const goal = targetRepsFor(t, state.setNumber);
-  const next = goal ? `Prossima: serie ${state.setNumber} di ${t.reps.length}, obiettivo ${goal}` : `Serie previste fatte (${t.reps.length})`;
-  box.replaceChildren(
-    h('strong', { text: `${TARGETS_WEEK}: ${formatTarget(t)} · recupero ${formatClock(t.restSec)}` }),
-    h('span', { text: next }),
-    ...(t.note ? [h('span', { className: 'note', text: t.note })] : []),
-  );
+  lines.push(h('span', { className: 'note', text: calib }));
+  $('target-info').replaceChildren(...lines);
 }
 
 async function initModel() {
@@ -199,7 +209,9 @@ async function beginSet(source, file) {
   state.load = parseLoad($('opt-load').value);
   state.source = source;
   state.reps = [];
-  state.tracker = createTracker(state.exercise);
+  state.profile = calibration.profile(state.exercise.id);
+  state.tracker = createTracker(state.exercise, { seed: state.profile.ready ? state.profile : null });
+  frameLog.reset();
   state.fatigue = createFatigueMonitor();
   state.lastVisibleAt = performance.now();
   $('hud-exercise').textContent = state.exercise.name;
@@ -258,7 +270,9 @@ function loop() {
     const t = state.source === 'file' ? video.currentTime * 1000 : now;
     drawOverlay(landmarks);
     state.recorder?.drawFrame();
-    handleFrame(state.tracker.update(landmarks, t), now);
+    const frame = state.tracker.update(landmarks, t);
+    frameLog.push(compactFrame(t, frame.metrics, landmarks));
+    handleFrame(frame, now);
   }
   if (state.source === 'file' && video.ended) {
     finishSet();
@@ -278,11 +292,15 @@ function handleFrame(frame, now) {
 }
 
 function onRep(rep) {
-  const { index, feedback } = rep;
+  const { index } = rep;
+  const range = repRange(rep.samples);
+  const hasWarn = rep.feedback.some((f) => f.level === 'warn');
+  const personal = hasWarn ? null : personalRomWarning(state.profile, range);
+  const feedback = personal ? [personal] : rep.feedback;
   const liftMs = liftDuration(rep, state.exercise.lift);
   const fatigue = state.fatigue.push(liftMs);
   const sides = state.exercise.bilateral?.classify(rep) ?? [];
-  state.reps = [...state.reps, { index, feedback, liftMs, lossPct: fatigue.lossPct, startT: rep.samples[0].t, sides }];
+  state.reps = [...state.reps, { index, feedback, liftMs, lossPct: fatigue.lossPct, startT: rep.samples[0].t, sides, range }];
 
   popCount(index);
   setRir(fatigue.rir?.label);
@@ -317,7 +335,9 @@ async function finishSet() {
   state.result = result;
   state.recording = recording;
   const counts = state.source === 'camera' && result.reps.length > 0;
+  state.frames = frameLog.frames;
   if (counts) {
+    calibration.learn(state.exercise.id, result.reps.map((r) => ({ clean: r.feedback.every((f) => f.level !== 'warn'), range: r.range })));
     result.saved = history.add(historyEntry(result));
     state.setNumber += 1;
   }
@@ -343,6 +363,9 @@ function buildResult(recording) {
   const isCamera = state.source === 'camera';
   return {
     exerciseId: state.exercise.id,
+    at: new Date().toISOString(),
+    day: state.dayId,
+    target: state.target ? formatTarget(state.target) : null,
     summary: buildSummary(state.exercise.name, reps),
     reps,
     compare: isCamera && state.target ? compareWithTarget(state.target, state.setNumber, reps.length) : null,
@@ -391,11 +414,72 @@ async function copySummary() {
   }
 }
 
+async function shareSet() {
+  const r = state.result;
+  if (!r) return;
+  const status = $('copy-status');
+  setStatus(status, 'Preparo i file…');
+  try {
+    const data = buildSetData(r, state.frames, { at: r.at, day: r.day, target: r.target });
+    const outcome = await sendToCoach({ base: setFileBase(r.exerciseId, r.setNumber, new Date(r.at)), data, video: r.recording });
+    const msg = {
+      shared: 'Fatto. Se hai scelto "Salva su File" › iCloud Drive › Coach tecnica, il coach li trova sul Mac.',
+      downloaded: 'File scaricati: spostali nella cartella iCloud Drive › Coach tecnica.',
+      cancelled: '',
+    };
+    setStatus(status, msg[outcome]);
+  } catch (err) {
+    console.error(err);
+    setStatus(status, 'Non sono riuscito a preparare i file.', true);
+  }
+}
+
 function openHistory(from) {
   state.historyBack = from;
-  const draw = (id) => renderHistory(history, id, draw);
-  draw(state.exercise.id);
+  openHistoryExercise(state.exercise.id);
+  setStatus($('history-status'), '');
   show('screen-history');
+}
+
+async function exportHistory() {
+  const nameOf = (id) => EXERCISES.find((e) => e.id === id)?.name ?? id;
+  const text = historyToText(history.all(), nameOf);
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus($('history-status'), 'Storico copiato: incollalo nella chat con il coach.');
+  } catch (err) {
+    console.warn(err);
+    setStatus($('history-status'), text);
+  }
+}
+
+function clearToday() {
+  const today = localDay();
+  const isToday = (at) => localDay(new Date(at)) === today;
+  const count = history.all().filter((e) => isToday(e.at)).length;
+  if (!count) {
+    setStatus($('history-status'), 'Oggi non ci sono serie salvate.');
+    return;
+  }
+  if (!window.confirm(`Cancellare le ${count} serie di oggi? Anche la taratura imparata oggi viene tolta.`)) return;
+  history.removeWhere((e) => isToday(e.at));
+  calibration.forgetWhere(isToday);
+  openHistoryExercise(state.historyExerciseId);
+  state.setNumber = setsDoneToday(state.exercise.id) + 1;
+  setStatus($('history-status'), `Cancellate ${count} serie di oggi.`);
+}
+
+function openHistoryExercise(id) {
+  state.historyExerciseId = id;
+  renderHistory(history, id, openHistoryExercise);
+}
+
+function resetCalibration() {
+  const id = state.historyExerciseId;
+  const name = EXERCISES.find((e) => e.id === id)?.name ?? id;
+  if (!window.confirm(`Azzerare la taratura personale di ${name}? Ricomincia a impararla dalle prossime serie.`)) return;
+  calibration.reset(id);
+  setStatus($('history-status'), `Taratura di ${name} azzerata.`);
 }
 
 function backToSetup() {
@@ -441,7 +525,14 @@ function bindEvents() {
   });
   $('btn-history').addEventListener('click', () => openHistory('screen-setup'));
   $('btn-summary-history').addEventListener('click', () => openHistory('screen-summary'));
-  $('btn-history-back').addEventListener('click', () => show(state.historyBack));
+  $('btn-history-back').addEventListener('click', () => {
+    renderTargetInfo();
+    show(state.historyBack);
+  });
+  $('btn-share').addEventListener('click', shareSet);
+  $('btn-export').addEventListener('click', exportHistory);
+  $('btn-clear-today').addEventListener('click', clearToday);
+  $('btn-reset-calibration').addEventListener('click', resetCalibration);
   $('opt-load').addEventListener('change', () => {
     const raw = $('opt-load').value;
     const invalid = raw.trim() !== '' && parseLoad(raw) === null;

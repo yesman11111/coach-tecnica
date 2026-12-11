@@ -10,9 +10,10 @@ const SIDE_SWITCH_MARGIN = 1; // il lato cambia solo se l'altro è nettamente pi
  * l'angolo assoluto dipende dall'inquadratura (polpacci, croci, crunch…). Finché il movimento
  * osservato è più piccolo di minRange resta a 0, così i piccoli assestamenti non contano.
  */
-export function createAdaptiveDepth(minRange) {
-  let min = Infinity;
-  let max = -Infinity;
+export function createAdaptiveDepth(minRange, seed = null) {
+  // seed: escursione abituale dalla taratura personale, così si conta già dalla prima ripetizione
+  let min = seed ? seed.low : Infinity;
+  let max = seed ? seed.high : -Infinity;
   return {
     next(raw) {
       if (!Number.isFinite(raw)) return NaN;
@@ -22,8 +23,8 @@ export function createAdaptiveDepth(minRange) {
       return range < minRange ? 0 : ((raw - min) / range) * 100;
     },
     reset() {
-      min = Infinity;
-      max = -Infinity;
+      min = seed ? seed.low : Infinity;
+      max = seed ? seed.high : -Infinity;
     },
   };
 }
@@ -34,10 +35,10 @@ function sideScore(landmarks, side) {
     .reduce((s, v) => s + v, 0);
 }
 
-export function createTracker(exercise) {
+export function createTracker(exercise, { seed = null } = {}) {
   const engine = createRepEngine(exercise.engine);
   const smoothers = new Map();
-  const adaptive = exercise.adaptive ? createAdaptiveDepth(exercise.adaptive.minRange) : null;
+  const adaptive = exercise.adaptive ? createAdaptiveDepth(exercise.adaptive.minRange, seed) : null;
   let side = null;
 
   function smoothAll(metrics) {
@@ -65,7 +66,7 @@ export function createTracker(exercise) {
     if (!isVisible(landmarks, exercise.required(side))) return { visible: false };
 
     const smoothed = smoothAll(exercise.measure(landmarks, side));
-    const metrics = adaptive ? { ...smoothed, depth: adaptive.next(smoothed.depth) } : smoothed;
+    const metrics = adaptive ? { ...smoothed, depthRaw: smoothed.depth, depth: adaptive.next(smoothed.depth) } : smoothed;
     const done = engine.push({ t, ...metrics });
     const rep = done ? { ...done, feedback: exercise.evaluate(done) } : null;
     return { visible: true, metrics, rep };

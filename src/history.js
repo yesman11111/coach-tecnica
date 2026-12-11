@@ -42,6 +42,13 @@ export function createHistory(storage = globalThis.localStorage) {
     forExercise(exerciseId) {
       return read().filter((e) => e.exerciseId === exerciseId);
     },
+    /** Toglie le serie che soddisfano la condizione; restituisce quante ne ha tolte. */
+    removeWhere(predicate) {
+      const all = read();
+      const keep = all.filter((e) => !predicate(e));
+      storage.setItem(HISTORY_KEY, JSON.stringify(keep));
+      return all.length - keep.length;
+    },
     clear() {
       storage.removeItem(HISTORY_KEY);
     },
@@ -75,4 +82,34 @@ export function progressByDay(entries) {
 export function shortDate(isoDay) {
   const [, m, d] = isoDay.split('-');
   return `${Number(d)}/${Number(m)}`;
+}
+
+/** Giorno locale "YYYY-MM-DD" (non UTC: alle 00:30 deve essere ancora "oggi"). */
+export function localDay(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Testo compatto dello storico, da incollare in chat: una riga per serie, raggruppato per seduta. */
+export function historyToText(entries, nameOf = (id) => id) {
+  if (!entries.length) return 'Storico vuoto';
+  const lines = ['Storico Coach tecnica'];
+  let lastDay = '';
+  for (const e of [...entries].sort((a, b) => a.at.localeCompare(b.at))) {
+    const day = localDay(new Date(e.at));
+    if (day !== lastDay) {
+      lines.push('', `${shortDate(day)} (${e.day ?? '-'})`);
+      lastDay = day;
+    }
+    const load = e.load > 0 ? `${String(e.load).replace('.', ',')} kg × ` : e.load === 0 ? 'corpo libero × ' : '';
+    const parts = [`${nameOf(e.exerciseId)} s${e.setNumber ?? '-'}: ${load}${e.reps} (${e.clean} pulite)`];
+    if (e.targetReps) parts.push(`obiettivo ${e.targetReps}`);
+    if (e.rir) parts.push(e.rir);
+    if (e.issues?.length) parts.push(`errori: ${e.issues.join(', ')}`);
+    if (e.sides) parts.push(e.sides);
+    lines.push(parts.join(' · '));
+  }
+  return lines.join('\n');
 }
