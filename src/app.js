@@ -8,7 +8,7 @@ import { getTarget, formatTarget, formatLoad, formatClock, targetRepsFor, compar
 import { createRestTimer } from './restTimer.js';
 import { compareSides } from './sides.js';
 import { createSetRecorder, recordingSupported } from './recorder.js';
-import { createHistory, historyToText, localDay } from './history.js';
+import { createHistory, historyToText, localDay, shortDate } from './history.js';
 import { createCalibration, repRange, personalRomWarning } from './calibration.js';
 import { createFrameLog, compactFrame, buildSetData, setFileBase, sendToCoach } from './share.js';
 import { $, h, setStatus, show, parseLoad } from './ui/dom.js';
@@ -458,20 +458,24 @@ async function exportHistory() {
   }
 }
 
-function clearToday() {
-  const today = localDay();
-  const isToday = (at) => localDay(new Date(at)) === today;
-  const count = history.all().filter((e) => isToday(e.at)).length;
-  if (!count) {
-    setStatus($('history-status'), 'Oggi non ci sono serie salvate.');
+/** Cancella l'ultima seduta salvata (oggi, oppure la più recente: es. le prove della sera prima). */
+function clearLastSession() {
+  const days = history.all().map((e) => localDay(new Date(e.at)));
+  if (!days.length) {
+    setStatus($('history-status'), 'Non ci sono serie salvate.');
     return;
   }
-  if (!window.confirm(`Cancellare le ${count} serie di oggi? Anche la taratura imparata oggi viene tolta.`)) return;
-  history.removeWhere((e) => isToday(e.at));
-  calibration.forgetWhere(isToday);
+  const last = days.sort().at(-1);
+  const onLast = (at) => localDay(new Date(at)) === last;
+  const count = days.filter((d) => d === last).length;
+  const when = last === localDay() ? 'di oggi' : `del ${shortDate(last)}`;
+  const what = count === 1 ? 'la serie' : `le ${count} serie`;
+  if (!window.confirm(`Cancellare ${what} ${when}? Anche la taratura imparata quel giorno viene tolta.`)) return;
+  history.removeWhere((e) => onLast(e.at));
+  calibration.forgetWhere(onLast);
   openHistoryExercise(state.historyExerciseId);
   state.setNumber = setsDoneToday(state.exercise.id) + 1;
-  setStatus($('history-status'), `Cancellate ${count} serie di oggi.`);
+  setStatus($('history-status'), count === 1 ? `Cancellata la serie ${when}.` : `Cancellate ${count} serie ${when}.`);
 }
 
 function openHistoryExercise(id) {
@@ -536,7 +540,7 @@ function bindEvents() {
   });
   $('btn-share').addEventListener('click', shareSet);
   $('btn-export').addEventListener('click', exportHistory);
-  $('btn-clear-today').addEventListener('click', clearToday);
+  $('btn-clear-today').addEventListener('click', clearLastSession);
   $('btn-reset-calibration').addEventListener('click', resetCalibration);
   $('opt-load').addEventListener('change', () => {
     const raw = $('opt-load').value;
