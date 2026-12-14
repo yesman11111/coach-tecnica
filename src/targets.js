@@ -9,15 +9,15 @@ const t = (load, reps, rest, note = '') => Object.freeze({ load, reps: Object.fr
 
 // Chiave: `${giorno}:${esercizio}` (panca ai cavi e reverse pec deck cambiano tra i giorni).
 const TARGETS = Object.freeze({
-  'lun:leg-press': t(120, [8, 7, 7], REST.heavy, 'Avvicinamento 110×5. Se fai meno di 6 alla prima serie torna a 110.'),
-  'lun:rdl': t(null, [8, 8, 8], REST.heavy, 'Carico successivo a 25 (27,5 o 30).'),
-  'lun:lunge': t(60, [12, 12], REST.compound, 'Parti con la sinistra; la destra pareggia.'),
-  'lun:leg-extension': t(30, [13, 12], REST.isolation),
-  'lun:leg-curl': t(35, [13, 12, 11], REST.isolation),
-  'lun:calf-standing': t(30, [15, 15], REST.short, 'Pausa di 1" in allungamento.'),
-  'lun:calf-press': t(30, [17], REST.short),
-  'lun:lateral-cable': t(5, [22, 20, 19, 18, 17], REST.short),
-  'lun:lat-neutral': t(50, [12, 12, 11, 10], REST.compound),
+  'lun:leg-press': t(110, [8, 8], REST.heavy, 'Scarico 21/12: RIR 3. Avvicinamento 90×6.'),
+  'lun:rdl': t(25, [8, 8], REST.heavy, 'Scarico 21/12: RIR 3, ginocchia più distese, scendi a metà tibia.'),
+  'lun:lunge': t(60, [12], REST.compound, 'Scarico 21/12: RIR 3. Parti con la sinistra.'),
+  'lun:leg-extension': t(30, [12], REST.isolation, 'Scarico 21/12: RIR 3.'),
+  'lun:leg-curl': t(35, [11, 11], REST.isolation, 'Scarico 21/12: RIR 3.'),
+  'lun:calf-standing': t(30, [14], REST.short, 'Scarico 21/12: RIR 3, pausa 1" in allungamento.'),
+  'lun:calf-press': t(30, [15], REST.short, 'Scarico 21/12: RIR 3.'),
+  'lun:lateral-cable': t(5, [17, 17, 16, 16], REST.short, 'Scarico 21/12: RIR 3, braccio fino all\'altezza della spalla.'),
+  'lun:lat-neutral': t(50, [10, 10, 10], REST.compound, 'Scarico 21/12: RIR 3.'),
 
   'mar:cable-curl': t(40, [12, 12, 11], REST.isolation),
   'mar:french-press': t(35, [12, 12, 11], REST.isolation),

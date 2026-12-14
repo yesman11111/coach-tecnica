@@ -65,8 +65,9 @@ test('every exercise of every day has a target', () => {
 });
 
 test('targets format and compare', () => {
-  const lp = getTarget('lun', 'leg-press');
+  const lp = { load: 120, reps: [8, 7, 7], restSec: 150, note: '' }; // fisso: i carichi reali cambiano ogni settimana
   assert.equal(formatTarget(lp), '120 kg · 8/7/7');
+  assert.ok(formatTarget(getTarget('lun', 'leg-press')));
   assert.equal(formatTarget(getTarget('mer', 'pull-up')), 'corpo libero · 10/9/8');
   assert.equal(formatTarget(getTarget('mer', 'cable-crunch')), '12/12');
   assert.equal(formatTarget(null), '');
