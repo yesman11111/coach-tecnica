@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAYS, EXERCISES, getExercise, defaultDay } from '../src/exercises/index.js';
-import { createTracker, createAdaptiveDepth } from '../src/tracker.js';
+import { createTracker, createAdaptiveDepth, READY_MS } from '../src/tracker.js';
 import { cableCurl } from '../src/exercises/arms.js';
 import { lateralCable } from '../src/exercises/upperBody.js';
 import { calfStanding } from '../src/exercises/lowerBody.js';
@@ -51,7 +51,8 @@ function calfPose(ankleDeg) {
 
 function run(exercise, poseFn, values, stepMs) {
   const tracker = createTracker(exercise);
-  const reps = values.map((v, i) => tracker.update(poseFn(v), i * stepMs).rep).filter(Boolean);
+  const settle = Array(Math.ceil(READY_MS / stepMs) + 1).fill(values[0]); // in posizione prima di partire
+  const reps = [...settle, ...values].map((v, i) => tracker.update(poseFn(v), i * stepMs).rep).filter(Boolean);
   return { tracker, reps };
 }
 

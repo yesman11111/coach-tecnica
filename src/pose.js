@@ -11,7 +11,7 @@ export async function loadPoseLandmarker() {
   const options = (delegate) => ({
     baseOptions: { modelAssetPath: MODEL_URL, delegate },
     runningMode: 'VIDEO',
-    numPoses: 1,
+    numPoses: 2, // con più persone in palestra: l'app si aggancia a te (vedi person.js)
     minPoseDetectionConfidence: 0.5,
     minPosePresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,

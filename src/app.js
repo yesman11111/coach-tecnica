@@ -1,5 +1,6 @@
 import { DAYS, EXERCISES, getExercise, defaultDay } from './exercises/index.js';
 import { createTracker } from './tracker.js';
+import { createPersonLock } from './person.js';
 import { loadPoseLandmarker } from './pose.js';
 import { createVoice } from './voice.js';
 import { buildSummary, summaryToText, repSpeech } from './setSummary.js';
@@ -20,6 +21,7 @@ const voice = createVoice();
 const history = createHistory();
 const calibration = createCalibration();
 const frameLog = createFrameLog();
+const person = createPersonLock();
 const NOT_VISIBLE_GRACE_MS = 1200; // avviso "non ti vedo" solo se dura
 const DEFAULT_REST_SEC = 90;
 
@@ -40,6 +42,7 @@ const state = {
   running: false,
   source: 'camera', // 'camera' | 'file'
   lastVisibleAt: 0,
+  position: 'waiting', // 'waiting' | 'ready' | 'finished'
   result: null,
   historyBack: 'screen-setup',
   historyExerciseId: null,
@@ -212,6 +215,8 @@ async function beginSet(source, file) {
   state.profile = calibration.profile(state.exercise.id);
   state.tracker = createTracker(state.exercise, { seed: state.profile.ready ? state.profile : null });
   frameLog.reset();
+  person.reset();
+  state.position = 'waiting';
   state.fatigue = createFatigueMonitor();
   state.lastVisibleAt = performance.now();
   $('hud-exercise').textContent = state.exercise.name;
@@ -266,7 +271,7 @@ function loop() {
   if (video.readyState >= 2 && !video.paused) {
     const now = performance.now();
     const result = state.landmarker.detectForVideo(video, now);
-    const landmarks = result.landmarks?.[0];
+    const landmarks = person.pick(result.landmarks, now);
     const t = state.source === 'file' ? video.currentTime * 1000 : now;
     drawOverlay(landmarks);
     state.recorder?.drawFrame();
@@ -288,7 +293,25 @@ function handleFrame(frame, now) {
   }
   state.lastVisibleAt = now;
   $('hud-metric').textContent = state.exercise.liveLabel(frame.metrics);
+  showPosition(frame);
   if (frame.rep) onRep(frame.rep);
+}
+
+/** Messaggi di posizione: si conta solo quando sei fermo in posizione; a fine serie si smette. */
+function showPosition(frame) {
+  const next = frame.finished ? 'finished' : frame.ready ? 'ready' : 'waiting';
+  if (next === state.position) return;
+  state.position = next;
+  if (next === 'finished') {
+    setFeedback('Serie finita: premi Fine', 'ok');
+  } else if (next === 'ready') {
+    if (state.reps.length === 0) {
+      setFeedback('In posizione: vai!', 'ok');
+      voice.speak('vai');
+    }
+  } else {
+    setFeedback('Mettiti in posizione e resta fermo un attimo', null);
+  }
 }
 
 function onRep(rep) {

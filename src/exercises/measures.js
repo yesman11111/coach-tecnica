@@ -18,6 +18,14 @@ export function sideAngles(lm, s) {
   };
 }
 
+/** Abduzione di ciascun braccio (anca-spalla-gomito). */
+export function abductionPair(lm) {
+  return {
+    abdL: angleAt(lm[LM.LEFT.HIP], lm[LM.LEFT.SHOULDER], lm[LM.LEFT.ELBOW]),
+    abdR: angleAt(lm[LM.RIGHT.HIP], lm[LM.RIGHT.SHOULDER], lm[LM.RIGHT.ELBOW]),
+  };
+}
+
 /** Il ginocchio più piegato dei due (negli affondi è quello della gamba avanti). */
 export function frontKnee(lm) {
   const l = angleAt(lm[LM.LEFT.HIP], lm[LM.LEFT.KNEE], lm[LM.LEFT.ANKLE]);

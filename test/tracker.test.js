@@ -20,7 +20,7 @@ function legPressPose(kneeDeg, visibility = 0.95) {
 
 test('tracker counts a leg press rep from landmarks and evaluates it', () => {
   const tracker = createTracker(legPress);
-  const angles = [165, 165, 150, 130, 110, 95, 88, 88, 95, 115, 135, 155, 165, 165, 165];
+  const angles = [165, 165, 165, 165, 165, 165, 150, 130, 110, 95, 88, 88, 95, 115, 135, 155, 165, 165, 165];
   const reps = angles
     .map((deg, i) => tracker.update(legPressPose(deg), i * 250))
     .map((f) => f.rep)

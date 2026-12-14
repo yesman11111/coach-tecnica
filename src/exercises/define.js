@@ -10,7 +10,7 @@ export const ADAPTIVE_ENGINE = Object.freeze({ restMax: 30, activeMin: 65 });
  * - measure(lm, side) deve restituire { depth, ...altre misure }
  */
 export function defineExercise({
-  id, name, hint, required, measure, engine, adaptive, live, checks, lift = 'toPeak', bilateral = null,
+  id, name, hint, required, measure, engine, adaptive, live, checks, lift = 'toPeak', bilateral = null, pick = null,
 }) {
   if (!engine && !adaptive) throw new Error(`${id}: serve engine oppure adaptive`);
   return Object.freeze({
@@ -24,6 +24,7 @@ export function defineExercise({
     liveLabel: live,
     lift, // fase di spinta/tirata: 'toPeak' (partenza→picco) o 'fromPeak' (picco→fine)
     bilateral, // confronto sinistra/destra, vedi sides.js
+    pick, // { from: [chiavi], to: [chiavi] }: usa la misura che si muove davvero (vedi tracker.js)
     evaluate: evaluateWith(checks),
   });
 }

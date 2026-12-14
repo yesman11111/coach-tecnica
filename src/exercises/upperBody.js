@@ -1,7 +1,7 @@
 // Spinte, tirate e spalle.
 
 import { defineExercise, deg, HINT } from './define.js';
-import { sideAngles, maxAbduction, wristSpread, meanElbow, REQ } from './measures.js';
+import { sideAngles, abductionPair, wristSpread, meanElbow, REQ } from './measures.js';
 import {
   peakAtMost, peakAtLeast, peakLowerThan, restReachesAtLeast, rangeAtMost, phaseAtLeast,
 } from './checks.js';
@@ -55,10 +55,13 @@ function lateralRaise(id, name) {
     name,
     hint: HINT.front,
     required: REQ.bothArmsHips,
+    // Nelle alzate a un braccio l'altro tiene la macchina a ~60°: conta il braccio che si muove.
     measure(lm, s) {
-      const abd = maxAbduction(lm);
-      return { depth: abd, abd, torso: sideAngles(lm, s).torso };
+      const { abdL, abdR } = abductionPair(lm);
+      const abd = Math.max(abdL, abdR);
+      return { depth: abd, abd, abdL, abdR, torso: sideAngles(lm, s).torso };
     },
+    pick: { from: ['abdL', 'abdR'], to: ['depth', 'abd'] },
     engine: { restMax: 30, activeMin: 60 },
     live: (m) => `Braccio ${deg(m.abd)}`,
     checks: [
