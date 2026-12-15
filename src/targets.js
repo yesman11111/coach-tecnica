@@ -19,12 +19,6 @@ const TARGETS = Object.freeze({
   'lun:lateral-cable': t(5, [17, 16, 16], REST.short, 'Scarico 21/12: RIR 3, braccio fino all\'altezza della spalla.'),
   'lun:lat-neutral': t(50, [10, 10], REST.compound, 'Scarico 21/12: RIR 3.'),
 
-  'mar:cable-curl': t(40, [12, 12, 11], REST.isolation),
-  'mar:french-press': t(35, [12, 12, 11], REST.isolation),
-  'mar:hammer-curl': t(14, [12, 12], REST.isolation),
-  'mar:pushdown-rope': t(35, [12, 12, 11], REST.isolation),
-  'mar:reverse-pec-deck': t(10, [20, 17, 15], REST.short),
-
   'mer:lateral-dumbbell': t(6, [20, 20, 20, 18, 16], REST.short),
   'mer:incline-cable-press': t(25, [10, 10, 10, 9], REST.compound, 'A 10/10/10/10 si passa a 30.'),
   'mer:pull-up': t(0, [10, 9, 8], REST.compound, 'Corpo libero. Oltre 10/10/10 → zavorra.'),
@@ -32,6 +26,9 @@ const TARGETS = Object.freeze({
   'mer:cable-row': t(40, [12, 12, 11], REST.compound),
   'mer:flies': t(15, [15, 15], REST.isolation),
   'mer:cable-crunch': t(null, [12, 12], REST.short, 'Non saltarlo.'),
+  'mer:cable-curl': t(40, [12, 12, 11], REST.isolation, 'Ex martedì.'),
+  'mer:french-press': t(35, [12, 12, 11], REST.isolation, 'Ex martedì.'),
+  'mer:pushdown-rope': t(35, [12, 12, 11], REST.short, 'Ex martedì.'),
 
   'ven:rear-delt-cable': t(5, [21, 20, 20, 19, 18], REST.short),
   'ven:lat-wide': t(45, [11, 10, 10, 9], REST.compound),

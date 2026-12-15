@@ -61,10 +61,10 @@ const cycle = (from, to, steps) => {
   return [from, from, ...up, ...up.slice().reverse(), from, from];
 };
 
-test('the four training days follow the program, 30 slots in total', () => {
-  assert.deepEqual(DAYS.map((d) => d.id), ['lun', 'mar', 'mer', 'ven']);
-  assert.deepEqual(DAYS.map((d) => d.exercises.length), [9, 5, 7, 9]);
-  assert.equal(EXERCISES.length, 28); // panca ai cavi e reverse pec deck tornano in più giorni
+test('the three training days follow the program (arms moved to Wednesday), 28 slots in total', () => {
+  assert.deepEqual(DAYS.map((d) => d.id), ['lun', 'mer', 'ven']);
+  assert.deepEqual(DAYS.map((d) => d.exercises.length), [9, 10, 9]);
+  assert.equal(EXERCISES.length, 27); // panca ai cavi e reverse pec deck tornano in più giorni
 });
 
 test('every exercise is complete and evaluates a neutral rep', () => {
@@ -84,7 +84,7 @@ test('every exercise is complete and evaluates a neutral rep', () => {
 test('getExercise finds every id and defaultDay maps weekdays', () => {
   for (const e of EXERCISES) assert.equal(getExercise(e.id), e);
   assert.equal(defaultDay(new Date(2026, 11, 14)), 'lun'); // lunedì
-  assert.equal(defaultDay(new Date(2026, 11, 15)), 'mar');
+  assert.equal(defaultDay(new Date(2026, 11, 15)), 'mer'); // martedì → mercoledì (braccia spostate)
   assert.equal(defaultDay(new Date(2026, 11, 16)), 'mer');
   assert.equal(defaultDay(new Date(2026, 11, 18)), 'ven');
   assert.equal(defaultDay(new Date(2026, 11, 20)), 'lun'); // domenica → prossimo lunedì

@@ -6,13 +6,13 @@ import {
   inclineCablePress, chestPress, flies, lateralCable, lateralDumbbell, reversePecDeck, rearDeltCable,
   latNeutral, latWide, cableRow, tBar, pullover,
 } from './upperBody.js';
-import { cableCurl, hammerCurl, spiderCurl, frenchPress, pushdownRope, pushdownBar } from './arms.js';
+import { cableCurl, spiderCurl, frenchPress, pushdownRope, pushdownBar } from './arms.js';
 
 // Stesso ordine della scheda (Programma_Palestra_Corsa_12_settimane.pdf).
+// Dal 15/12 niente martedì: curl, French press e pushdown corda in fondo al mercoledì (hammer curl tolto).
 export const DAYS = Object.freeze([
   { id: 'lun', label: 'Lunedì', exercises: [legPress, rdl, lunge, legExtension, legCurl, calfStanding, calfPress, lateralCable, latNeutral] },
-  { id: 'mar', label: 'Martedì', exercises: [cableCurl, frenchPress, hammerCurl, pushdownRope, reversePecDeck] },
-  { id: 'mer', label: 'Mercoledì', exercises: [lateralDumbbell, inclineCablePress, pullUp, chestPress, cableRow, flies, cableCrunch] },
+  { id: 'mer', label: 'Mercoledì', exercises: [lateralDumbbell, inclineCablePress, pullUp, chestPress, cableRow, flies, cableCrunch, cableCurl, frenchPress, pushdownRope] },
   { id: 'ven', label: 'Venerdì', exercises: [rearDeltCable, latWide, tBar, pullover, inclineCablePress, reversePecDeck, spiderCurl, pushdownBar, pallof] },
 ]);
 
@@ -28,6 +28,6 @@ export function getExercise(id) {
 
 /** Giorno di allenamento da mostrare all'apertura: quello di oggi, o il prossimo. */
 export function defaultDay(date = new Date()) {
-  const byWeekday = { 1: 'lun', 2: 'mar', 3: 'mer', 4: 'ven', 5: 'ven', 6: 'lun', 0: 'lun' };
+  const byWeekday = { 1: 'lun', 2: 'mer', 3: 'mer', 4: 'ven', 5: 'ven', 6: 'lun', 0: 'lun' };
   return byWeekday[date.getDay()];
 }
