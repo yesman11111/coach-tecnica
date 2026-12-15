@@ -6,14 +6,14 @@ import {
   inclineCablePress, chestPress, flies, lateralCable, lateralDumbbell, reversePecDeck, rearDeltCable,
   latNeutral, latWide, cableRow, tBar, pullover,
 } from './upperBody.js';
-import { cableCurl, spiderCurl, frenchPress, pushdownRope, pushdownBar } from './arms.js';
+import { cableCurl, hammerCurl, spiderCurl, frenchPress, pushdownRope, pushdownBar } from './arms.js';
 
 // Stesso ordine della scheda (Programma_Palestra_Corsa_12_settimane.pdf).
-// Dal 15/12 niente martedì: curl, French press e pushdown corda in fondo al mercoledì (hammer curl tolto).
+// Dal 15/12 niente martedì: curl, French press e pushdown corda in fondo al mercoledì (hammer curl al venerdì).
 export const DAYS = Object.freeze([
   { id: 'lun', label: 'Lunedì', exercises: [legPress, rdl, lunge, legExtension, legCurl, calfStanding, calfPress, lateralCable, latNeutral] },
   { id: 'mer', label: 'Mercoledì', exercises: [lateralDumbbell, inclineCablePress, pullUp, chestPress, cableRow, flies, cableCrunch, cableCurl, frenchPress, pushdownRope] },
-  { id: 'ven', label: 'Venerdì', exercises: [rearDeltCable, latWide, tBar, pullover, inclineCablePress, reversePecDeck, spiderCurl, pushdownBar, pallof] },
+  { id: 'ven', label: 'Venerdì', exercises: [rearDeltCable, latWide, tBar, pullover, inclineCablePress, reversePecDeck, spiderCurl, hammerCurl, pushdownBar, pallof] },
 ]);
 
 export const EXERCISES = Object.freeze([
