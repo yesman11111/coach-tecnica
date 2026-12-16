@@ -34,7 +34,7 @@ const TARGETS = Object.freeze({
   'ven:lat-wide': t(45, [11, 10, 10, 9], REST.compound),
   'ven:t-bar': t(50, [10, 10, 9], REST.compound),
   'ven:pullover': t(30, [13, 12, 11], REST.isolation),
-  'ven:incline-cable-press': t(30, [7, 6, 6], REST.compound, 'Se fai meno di 6 torna a 25.'),
+  'ven:incline-cable-press': t(30, [8, 7, 6], REST.compound, 'Se fai meno di 6 torna a 25.'),
   'ven:reverse-pec-deck': t(10, [20, 20, 18], REST.short),
   'ven:spider-curl': t(12, [12, 11, 10], REST.isolation),
   'ven:hammer-curl': t(14, [12, 12], REST.short, 'Ex martedì.'),
