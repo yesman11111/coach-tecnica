@@ -28,7 +28,7 @@ const TARGETS = Object.freeze({
   'mer:cable-crunch': t(null, [12], REST.short, 'Scarico 23/12: non saltarlo.'),
   'mer:cable-curl': t(40, [10, 10], REST.isolation, 'Scarico 23/12: RIR 3.'),
   'mer:french-press': t(35, [10, 10], REST.isolation, 'Scarico 23/12: RIR 3.'),
-  'mer:pushdown-rope': t(35, [10, 10], REST.short, 'Scarico 23/12: RIR 3.'),
+  'mer:pushdown-rope': t(35, [10, 10], REST.isolation, 'Scarico 23/12: RIR 3.'),
 
   'ven:rear-delt-cable': t(5, [21, 20, 20, 19, 18], REST.short),
   'ven:lat-wide': t(45, [11, 10, 10, 9], REST.compound),
@@ -37,7 +37,7 @@ const TARGETS = Object.freeze({
   'ven:incline-cable-press': t(30, [8, 7, 6], REST.compound, 'Se fai meno di 6 torna a 25.'),
   'ven:reverse-pec-deck': t(10, [20, 20, 18], REST.short),
   'ven:spider-curl': t(12, [12, 11, 10], REST.isolation),
-  'ven:hammer-curl': t(14, [12, 12], REST.short, 'Ex martedì.'),
+  'ven:hammer-curl': t(14, [12, 12], REST.isolation, 'Ex martedì.'),
   'ven:pushdown-bar': t(40, [12, 11], REST.isolation),
   'ven:pallof': t(null, [12, 12], REST.short, 'Per lato. Non saltarlo.'),
 });
