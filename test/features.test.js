@@ -68,8 +68,9 @@ test('targets format and compare', () => {
   const lp = { load: 120, reps: [8, 7, 7], restSec: 150, note: '' }; // fisso: i carichi reali cambiano ogni settimana
   assert.equal(formatTarget(lp), '120 kg · 8/7/7');
   assert.ok(formatTarget(getTarget('lun', 'leg-press')));
-  assert.equal(formatTarget(getTarget('mer', 'pull-up')), 'corpo libero · 7/7');
-  assert.equal(formatTarget(getTarget('mer', 'cable-crunch')), '12/12');
+  assert.equal(formatTarget({ load: 0, reps: [10, 9, 8], restSec: 120, note: '' }), 'corpo libero · 10/9/8');
+  assert.equal(formatTarget({ load: null, reps: [12, 12], restSec: 60, note: '' }), '12/12');
+  assert.ok(formatTarget(getTarget('mer', 'pull-up')).startsWith('corpo libero'));
   assert.equal(formatTarget(null), '');
   assert.equal(formatLoad(27.5), '27,5 kg');
   assert.equal(formatLoad(null), '');
