@@ -1,7 +1,7 @@
 // Obiettivi della prossima seduta per ogni giorno: carico, ripetizioni per serie, recupero.
 // Vanno aggiornati dopo ogni allenamento (stessi valori della scheda mandata in chat).
 
-export const TARGETS_WEEK = 'Settimana 14–20/12';
+export const TARGETS_WEEK = 'Settimana 21–27/12 (scarico)';
 
 const REST = Object.freeze({ heavy: 150, compound: 120, isolation: 90, short: 60 });
 
@@ -30,16 +30,16 @@ const TARGETS = Object.freeze({
   'mer:french-press': t(35, [10, 10], REST.isolation, 'Scarico 23/12: RIR 3.'),
   'mer:pushdown-rope': t(35, [10, 10], REST.isolation, 'Scarico 23/12: RIR 3.'),
 
-  'ven:rear-delt-cable': t(5, [21, 20, 20, 19, 18], REST.short),
-  'ven:lat-wide': t(45, [11, 10, 10, 9], REST.compound),
-  'ven:t-bar': t(50, [10, 10, 9], REST.compound),
-  'ven:pullover': t(30, [13, 12, 11], REST.isolation),
-  'ven:incline-cable-press': t(30, [8, 7, 6], REST.compound, 'Se fai meno di 6 torna a 25.'),
-  'ven:reverse-pec-deck': t(10, [20, 20, 18], REST.short),
-  'ven:spider-curl': t(12, [12, 11, 10], REST.isolation),
-  'ven:hammer-curl': t(14, [12, 12], REST.isolation, 'Ex martedì.'),
-  'ven:pushdown-bar': t(40, [12, 11], REST.isolation),
-  'ven:pallof': t(null, [12, 12], REST.short, 'Per lato. Non saltarlo.'),
+  'ven:rear-delt-cable': t(5, [17, 17, 16], REST.short, 'Scarico 25/12: RIR 3. (18/12: 20/20/20/19/18)'),
+  'ven:lat-wide': t(45, [10, 9], REST.compound, 'Scarico 25/12: RIR 3. Il 18/12 12/11/10/10 → dal 1/1 a 50.'),
+  'ven:t-bar': t(50, [8, 8], REST.compound, 'Scarico 25/12: RIR 3. Dal 1/1 a 55.'),
+  'ven:pullover': t(30, [11], REST.isolation, 'Scarico 25/12: RIR 3.'),
+  'ven:incline-cable-press': t(25, [8, 8], REST.heavy, 'Scarico 25/12: RIR 3.'),
+  'ven:reverse-pec-deck': t(10, [16, 15], REST.short, 'Scarico 25/12: RIR 3.'),
+  'ven:spider-curl': t(12, [9, 9], REST.isolation, 'Scarico 25/12: RIR 3.'),
+  'ven:hammer-curl': t(14, [10], REST.isolation, 'Scarico 25/12: RIR 3. Il 18/12 12/12 → dal 1/1 a 16.'),
+  'ven:pushdown-bar': t(40, [10], REST.short, 'Scarico 25/12: RIR 3. Dal 1/1 3 serie.'),
+  'ven:pallof': t(null, [10], REST.short, 'Scarico 25/12: per lato, non saltarlo.'),
 });
 
 export function getTarget(dayId, exerciseId) {
