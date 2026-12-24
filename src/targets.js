@@ -35,7 +35,7 @@ const TARGETS = Object.freeze({
   'ven:t-bar': t(50, [8, 8], REST.compound, 'Scarico 25/12: RIR 3. Dal 1/1 a 55.'),
   'ven:pullover': t(30, [11], REST.isolation, 'Scarico 25/12: RIR 3.'),
   'ven:incline-cable-press': t(25, [8, 8], REST.heavy, 'Scarico 25/12: RIR 3.'),
-  'ven:flies': t(15, [14, 13], 75, 'Nuove dal 1/1 (nello scarico non si fanno): scapole ferme, RIR 1.'),
+  'ven:low-high-flies': t(10, [14, 13], 75, 'Nuove dal 1/1 (nello scarico non si fanno): mani fino al mento, spalle basse, RIR 1.'),
   'ven:reverse-pec-deck': t(10, [16, 15], REST.short, 'Scarico 25/12: RIR 3.'),
   'ven:spider-curl': t(12, [9, 9], REST.isolation, 'Scarico 25/12: RIR 3.'),
   'ven:hammer-curl': t(14, [10], REST.isolation, 'Scarico 25/12: RIR 3. Il 18/12 12/12 → dal 1/1 a 16.'),

@@ -30,23 +30,28 @@ function press(id, name, bottomElbow) {
 export const inclineCablePress = press('incline-cable-press', 'Panca inclinata ai cavi', 90);
 export const chestPress = press('chest-press', 'Chest press', 95);
 
-export const flies = defineExercise({
-  id: 'flies',
-  name: 'Croci ai cavi',
-  hint: HINT.front,
-  required: REQ.bothArms,
-  measure(lm) {
-    const spread = wristSpread(lm);
-    return { depth: -spread, spread, elbows: meanElbow(lm) };
-  },
-  adaptive: { minRange: 0.5 },
-  live: (m) => `Apertura ${m.spread?.toFixed(1) ?? '–'}×`,
-  checks: [
-    peakAtMost('spread', 1.3, 'Le mani non si avvicinano abbastanza', 'chiudi fino a quasi toccare le mani'),
-    rangeAtMost('elbows', 30, (v) => `Gomiti che si piegano (${v}°)`, 'braccia fisse, leggermente piegate'),
-    phaseAtLeast('concentricMs', 1500, 'Apertura veloce', 'apri lento'),
-  ],
-});
+function cableFly(id, name) {
+  return defineExercise({
+    id,
+    name,
+    hint: HINT.front,
+    required: REQ.bothArms,
+    measure(lm) {
+      const spread = wristSpread(lm);
+      return { depth: -spread, spread, elbows: meanElbow(lm) };
+    },
+    adaptive: { minRange: 0.5 },
+    live: (m) => `Apertura ${m.spread?.toFixed(1) ?? '–'}×`,
+    checks: [
+      peakAtMost('spread', 1.3, 'Le mani non si avvicinano abbastanza', 'chiudi fino a quasi toccare le mani'),
+      rangeAtMost('elbows', 30, (v) => `Gomiti che si piegano (${v}°)`, 'braccia fisse, leggermente piegate'),
+      phaseAtLeast('concentricMs', 1500, 'Apertura veloce', 'apri lento'),
+    ],
+  });
+}
+
+export const flies = cableFly('flies', 'Croci ai cavi');
+export const lowHighFlies = cableFly('low-high-flies', 'Croci dal basso verso l’alto');
 
 // ---------- spalle ----------
 function lateralRaise(id, name) {
