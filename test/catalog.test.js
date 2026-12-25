@@ -64,7 +64,7 @@ const cycle = (from, to, steps) => {
 test('the three training days follow the program (arms moved to Wednesday), 29 slots in total', () => {
   assert.deepEqual(DAYS.map((d) => d.id), ['lun', 'mer', 'ven']);
   assert.deepEqual(DAYS.map((d) => d.exercises.length), [10, 9, 11]);
-  assert.equal(EXERCISES.length, 29); // la panca ai cavi torna in più giorni
+  assert.equal(EXERCISES.length, 28); // spinte in piedi e croci dal basso tornano in più giorni
 });
 
 test('every exercise is complete and evaluates a neutral rep', () => {

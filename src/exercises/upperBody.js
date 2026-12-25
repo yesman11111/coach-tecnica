@@ -27,8 +27,7 @@ function press(id, name, bottomElbow) {
   });
 }
 
-export const inclineCablePress = press('incline-cable-press', 'Panca inclinata ai cavi', 90);
-export const chestPress = press('chest-press', 'Chest press', 95);
+export const standingCablePress = press('standing-cable-press', 'Spinte ai cavi in piedi', 95);
 
 function cableFly(id, name) {
   return defineExercise({

@@ -88,7 +88,7 @@ test('targets format and compare', () => {
 });
 
 test('cable loads in the targets respect 5 kg steps', () => {
-  const cables = ['lateral-cable', 'lat-neutral', 'cable-curl', 'french-press', 'pushdown-rope', 'incline-cable-press', 'cable-row', 'flies', 'low-high-flies', 'rear-delt-cable', 'lat-wide', 'pullover', 'pushdown-bar'];
+  const cables = ['lateral-cable', 'lat-neutral', 'cable-curl', 'french-press', 'pushdown-rope', 'standing-cable-press', 'cable-row', 'flies', 'low-high-flies', 'rear-delt-cable', 'lat-wide', 'pullover', 'pushdown-bar'];
   for (const day of DAYS) {
     for (const ex of day.exercises) {
       const t = getTarget(day.id, ex.id);
