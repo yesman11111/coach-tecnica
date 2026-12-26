@@ -10,11 +10,11 @@ import { cableCurl, hammerCurl, spiderCurl, frenchPress, pushdownRope, pushdownB
 
 // Stesso ordine della scheda (Programma_Palestra_Corsa_12_settimane.pdf).
 // Dal 15/12 niente martedì: curl e French press in fondo al mercoledì (hammer curl al venerdì).
-// Dal mesociclo 2 (28/12): pushdown corda al lunedì, petto ai cavi in piedi (spinte e croci dal basso) mercoledì e venerdì.
+// Dal mesociclo 2 (28/12): pushdown corda al lunedì, petto ai cavi in piedi (spinte e croci dal basso) mercoledì e venerdì, all'inizio della seduta.
 export const DAYS = Object.freeze([
   { id: 'lun', label: 'Lunedì', exercises: [legPress, rdl, lunge, legExtension, legCurl, calfStanding, calfPress, lateralCable, latNeutral, pushdownRope] },
-  { id: 'mer', label: 'Mercoledì', exercises: [lateralDumbbell, standingCablePress, pullUp, lowHighFlies, cableRow, flies, cableCrunch, cableCurl, frenchPress] },
-  { id: 'ven', label: 'Venerdì', exercises: [rearDeltCable, latWide, tBar, pullover, standingCablePress, lowHighFlies, reversePecDeck, spiderCurl, hammerCurl, pushdownBar, pallof] },
+  { id: 'mer', label: 'Mercoledì', exercises: [standingCablePress, lowHighFlies, pullUp, cableRow, flies, lateralDumbbell, cableCrunch, cableCurl, frenchPress] },
+  { id: 'ven', label: 'Venerdì', exercises: [standingCablePress, lowHighFlies, latWide, tBar, pullover, rearDeltCable, reversePecDeck, spiderCurl, hammerCurl, pushdownBar, pallof] },
 ]);
 
 export const EXERCISES = Object.freeze([
