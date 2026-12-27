@@ -30,17 +30,17 @@ const TARGETS = Object.freeze({
   'mer:cable-curl': t(40, [13, 12, 11], REST.isolation, '30/12: RIR 1. (16/12 12/11/10)'),
   'mer:french-press': t(35, [13, 12, 12], REST.isolation, '30/12: RIR 1. (16/12 12/12/11)'),
 
-  'ven:standing-cable-press': t(15, [12, 11, 10], REST.compound, '1/1: carico da confermare dopo mercoledì, schiena mai inarcata. A 12 in tutte → 20. (27/12 scarico 10×10/10)'),
-  'ven:low-high-flies': t(10, [14, 13], 75, '1/1: mani fino al mento, spalle basse, RIR 1.'),
-  'ven:lat-wide': t(50, [9, 8, 8, 7], REST.compound, '1/1: da 45 a 50, RIR 1. (18/12 45×12/11/10/10)'),
-  'ven:t-bar': t(55, [8, 8, 7], 135, '1/1: se la zona lombare dà fastidio resta a 50. (18/12 50×10/10/9)'),
-  'ven:pullover': t(30, [14, 13], 75, '1/1: ultima a cedimento. (18/12 13/12/11)'),
-  'ven:rear-delt-cable': t(5, [21, 20, 20, 19], REST.short, '1/1: 4 serie, ultima a cedimento. (18/12 20/20/20/19/18)'),
-  'ven:reverse-pec-deck': t(10, [20, 20, 19], REST.short, '1/1: ultima a cedimento. Oltre 80 minuti togli la terza serie. (18/12 20/19/19)'),
-  'ven:spider-curl': t(12, [12, 12, 11], 75, '1/1: ultima a cedimento. (18/12 12/11/10)'),
-  'ven:hammer-curl': t(16, [10, 10], REST.isolation, '1/1: da 14 a 16, RIR 1. (18/12 14×12/12)'),
-  'ven:pushdown-bar': t(40, [13, 12, 11], REST.short, '1/1: 3 serie, ultima a cedimento. (18/12 12/11)'),
-  'ven:pallof': t(null, [12, 12], REST.short, '1/1: per lato, non saltarlo.'),
+  'ven:standing-cable-press': t(15, [12, 11, 10], REST.compound, '8/1: carico da confermare dopo mercoledì, schiena mai inarcata. A 12 in tutte → 20.'),
+  'ven:low-high-flies': t(10, [14, 13], 75, '8/1: mani fino al mento, spalle basse, RIR 1.'),
+  'ven:lat-wide': t(50, [9, 8, 8, 7], REST.compound, '8/1: da 45 a 50, RIR 1. (18/12 45×12/11/10/10)'),
+  'ven:t-bar': t(55, [8, 8, 7], 135, '8/1: se la zona lombare dà fastidio resta a 50. (18/12 50×10/10/9)'),
+  'ven:pullover': t(30, [14, 13], 75, '8/1: ultima a cedimento. (18/12 13/12/11)'),
+  'ven:rear-delt-cable': t(5, [21, 20, 20, 19], REST.short, '8/1: 4 serie, ultima a cedimento. (18/12 20/20/20/19/18)'),
+  'ven:reverse-pec-deck': t(10, [20, 20, 19], REST.short, '8/1: ultima a cedimento. Oltre 80 minuti togli la terza serie. (18/12 20/19/19)'),
+  'ven:spider-curl': t(12, [12, 12, 11], 75, '8/1: ultima a cedimento. (18/12 12/11/10)'),
+  'ven:hammer-curl': t(16, [10, 10], REST.isolation, '8/1: da 14 a 16, RIR 1. (18/12 14×12/12)'),
+  'ven:pushdown-bar': t(40, [13, 12, 11], REST.short, '8/1: 3 serie, ultima a cedimento. (18/12 12/11)'),
+  'ven:pallof': t(null, [12, 12], REST.short, '8/1: per lato, non saltarlo.'),
 });
 
 export function getTarget(dayId, exerciseId) {
