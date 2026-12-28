@@ -9,16 +9,16 @@ const t = (load, reps, rest, note = '') => Object.freeze({ load, reps: Object.fr
 
 // Chiave: `${giorno}:${esercizio}` (croci dal basso cambiano tra i giorni).
 const TARGETS = Object.freeze({
-  'lun:leg-press': t(120, [8, 7, 7], REST.heavy, '28/12: si riprova 120, avvicinamento 90×6 e 110×3. (21/12 scarico 110×8/8)'),
-  'lun:rdl': t(27.5, [8, 8, 7], REST.heavy, '28/12: se la zona lombare dà ancora fastidio resta a 25. Ginocchia più distese, scendi a metà tibia. (21/12 25×8/8)'),
-  'lun:lunge': t(60, [12, 12], REST.compound, '28/12: parti con la sinistra. Se 12/12 con RIR 2 → la volta dopo 65.'),
-  'lun:leg-extension': t(30, [13, 12], REST.isolation, '28/12: RIR 0–1. (14/12 13/11)'),
-  'lun:leg-curl': t(35, [13, 12, 12], REST.isolation, '28/12: RIR 0–1. (14/12 12/12/11)'),
-  'lun:calf-standing': t(30, [15, 15], REST.short, '28/12: pausa 1" in allungamento. A 15/15 → 35.'),
-  'lun:calf-press': t(30, [17], REST.short, '28/12: RIR 0–1. (14/12 15)'),
-  'lun:lateral-cable': t(5, [20, 20, 20, 19, 19], REST.short, '28/12: ultima a cedimento, braccio fino alla spalla.'),
-  'lun:lat-neutral': t(55, [10, 9, 9], REST.compound, '28/12: da 50 a 55, 3 serie. (14/12 50×12/12/11/10)'),
-  'lun:pushdown-rope': t(35, [12, 11, 10], REST.isolation, '28/12: spostato dal mercoledì, RIR 1. (16/12 12/10/8)'),
+  'lun:leg-press': t(120, [8, 8, 8], REST.heavy, '4/1: avvicinamento 90×6 e 110×3. (28/12 120×8/7/7)'),
+  'lun:rdl': t(27.5, [9, 9, 8], REST.heavy, '4/1: se la zona lombare dà fastidio torna a 25. Scendi a metà tibia. (28/12 8/8/8)'),
+  'lun:lunge': t(65, [10, 10], REST.compound, '4/1: da 60 a 65, parti con la sinistra. (28/12 60×12/12)'),
+  'lun:leg-extension': t(30, [12, 11], REST.isolation, '4/1: RIR 0–1, recupera 90 secondi pieni. (28/12 11/10)'),
+  'lun:leg-curl': t(35, [13, 12, 11], REST.isolation, '4/1: RIR 0–1. (28/12 13/11/10)'),
+  'lun:calf-standing': t(35, [12, 11], REST.short, '4/1: da 30 a 35, pausa 1" in allungamento. (28/12 30×15/15)'),
+  'lun:calf-press': t(30, [18], REST.short, '4/1: RIR 0–1. (28/12 17)'),
+  'lun:lateral-cable': t(5, [20, 20, 20, 20, 20], REST.short, '4/1: ultima a cedimento, braccio fino alla spalla. (28/12 20/20/20/19/19)'),
+  'lun:lat-neutral': t(55, [10, 10, 9], REST.compound, '4/1: a 10/10/10 → 60. (28/12 10/9/9)'),
+  'lun:pushdown-rope': t(35, [13, 12, 11], REST.isolation, '4/1: RIR 1. (28/12 12/11/10)'),
 
   'mer:lateral-dumbbell': t(6, [20, 20, 20, 19, 19], 75, '30/12: ultima a cedimento. A 20 in tutte e 5 → 7 kg. (16/12 20/20/19/18/18)'),
   'mer:standing-cable-press': t(15, [12, 11, 10, 10], REST.compound, '30/12: carico da provare, prima 10×10. Spingi avanti e un po’ in alto, addome stretto, schiena mai inarcata. A 12 in tutte → 20.'),
