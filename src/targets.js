@@ -1,7 +1,7 @@
 // Obiettivi della prossima seduta per ogni giorno: carico, ripetizioni per serie, recupero.
 // Vanno aggiornati dopo ogni allenamento (stessi valori della scheda mandata in chat).
 
-export const TARGETS_WEEK = 'Settimana 28/12–3/1 (mesociclo 2)';
+export const TARGETS_WEEK = 'Settimana 4/1–10/1 (mesociclo 2)';
 
 const REST = Object.freeze({ heavy: 150, compound: 120, isolation: 90, short: 60 });
 
@@ -20,17 +20,17 @@ const TARGETS = Object.freeze({
   'lun:lat-neutral': t(55, [10, 10, 9], REST.compound, '4/1: a 10/10/10 → 60. (28/12 10/9/9)'),
   'lun:pushdown-rope': t(35, [13, 12, 11], REST.isolation, '4/1: RIR 1. (28/12 12/11/10)'),
 
-  'mer:lateral-dumbbell': t(6, [20, 20, 20, 19, 19], 75, '30/12: ultima a cedimento. A 20 in tutte e 5 → 7 kg. (16/12 20/20/19/18/18)'),
-  'mer:standing-cable-press': t(15, [12, 11, 10, 10], REST.compound, '30/12: carico da provare, prima 10×10. Spingi avanti e un po’ in alto, addome stretto, schiena mai inarcata. A 12 in tutte → 20.'),
-  'mer:pull-up': t(0, [8, 8, 7], 165, '30/12: RIR 1–2. Zavorra quando superi 8 in tutte. (16/12 10/9/7)'),
-  'mer:low-high-flies': t(10, [14, 13, 12, 12], 75, '30/12: solo oggi 4 serie (dal 6/1 tornano 3). Mani fino al mento, gomiti fermi, spalle basse, RIR 1. A 15 in tutte → 15.'),
-  'mer:cable-row': t(50, [10, 9, 8], REST.compound, '30/12: se non arrivi a 8 pulite scendi a 45. (23/12 50×10/10)'),
-  'mer:flies': t(15, [14, 13, 12], 75, '30/12: solo oggi 3 serie (dal 6/1 tornano 2), salta la terza se sei stanco. A 15 in tutte → 20.'),
-  'mer:cable-crunch': t(30, [15, 14], REST.short, '30/12: ultima a cedimento. A 15/15 → 35. (23/12 30×12)'),
-  'mer:cable-curl': t(40, [13, 12, 11], REST.isolation, '30/12: RIR 1. (16/12 12/11/10)'),
-  'mer:french-press': t(35, [13, 12, 12], REST.isolation, '30/12: RIR 1. (16/12 12/12/11)'),
+  'mer:lateral-dumbbell': t(6, [20, 20, 19, 19, 18], 75, '6/1: ultima a cedimento. A 20 in tutte e 5 → 7 kg. (30/12 20/20/19/18/16)'),
+  'mer:standing-cable-press': t(20, [12, 11, 11, 10], REST.compound, '6/1: cavi alti, un passo e mezzo avanti, spingi avanti e poco in basso, schiena mai inarcata. A 12 in tutte → 25. (30/12 12/10/10/10)'),
+  'mer:pull-up': t(0, [9, 8, 8], 165, '6/1: RIR 1–2. Zavorra quando superi 8 in tutte. (30/12 8/8/8)'),
+  'mer:low-high-flies': t(10, [15, 14, 13], 75, '6/1: mani fino al mento, gomiti fermi, spalle basse, RIR 1. A 15 in tutte → 15. (30/12 14/13/12/12)'),
+  'mer:cable-row': t(45, [10, 10, 9], REST.compound, '6/1: RIR 1. A 10 in tutte → 50. (30/12 45×10/9/8)'),
+  'mer:flies': t(15, [13, 12], 75, '6/1: RIR 1. A 15/15 → 20. (30/12 12/12/10)'),
+  'mer:cable-crunch': t(30, [15, 14], REST.short, '6/1: ultima a cedimento. A 15/15 → 35. (23/12 30×12)'),
+  'mer:cable-curl': t(40, [13, 12, 11], REST.isolation, '6/1: RIR 1. (30/12 13/12/10)'),
+  'mer:french-press': t(35, [13, 12, 12], REST.isolation, '6/1: RIR 1. (30/12 13/12/11)'),
 
-  'ven:standing-cable-press': t(15, [12, 11, 10], REST.compound, '8/1: carico da confermare dopo mercoledì, schiena mai inarcata. A 12 in tutte → 20.'),
+  'ven:standing-cable-press': t(20, [12, 11, 10], REST.compound, '8/1: cavi alti, spingi avanti e poco in basso, schiena mai inarcata. A 12 in tutte → 25. (30/12 12/10/10/10)'),
   'ven:low-high-flies': t(10, [14, 13], 75, '8/1: mani fino al mento, spalle basse, RIR 1.'),
   'ven:lat-wide': t(50, [9, 8, 8, 7], REST.compound, '8/1: da 45 a 50, RIR 1. (18/12 45×12/11/10/10)'),
   'ven:t-bar': t(55, [8, 8, 7], 135, '8/1: se la zona lombare dà fastidio resta a 50. (18/12 50×10/10/9)'),
